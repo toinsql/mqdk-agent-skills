@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {"id":"item-receita","prompt":"No projeto NeoForge 1.21.1, implemente uma ficha de cobre original com receita shapeless e aparência Vanilla+, e entregue o JAR validado.","required":["mc-quality-orchestrator","mc-asset-craft","mc-quality-assurance"],"optional":["mc-art-direction"],"criteria":["versões preservadas","receita no caminho singular","modelo e textura resolvem","cenário no jogo e JAR com evidência"]},
+    {"id":"loop-mineracao","prompt":"Refine a progressão de uma ferramenta de mineração no survival. Quero duas estratégias viáveis e uma forma de testar o balanceamento, sem implementar o código.","required":["mc-game-design"],"optional":[],"criteria":["loop e descoberta contextual","duas escolhas com custos distintos","cenários de comparação mensuráveis"]},
+    {"id":"tempo-impacto","prompt":"O ataque do meu mob parece atrasado. Analise uma curta sequência do ataque e proponha como verificar antecipação, impacto e recuperação com dois clientes.","required":["mc-game-feel"],"optional":["mc-quality-assurance"],"criteria":["marcos no tempo","evento confirmado no servidor","capturas sincronizadas e teste de cancelamento"]},
+    {"id":"regressao-kit","prompt":"A regressão de assets/items de 1.21.4 no meu projeto 1.21.1 reapareceu. Transforme esta reprodução em uma melhoria do MQDK.","required":["mc-knowledge-evolution"],"optional":["mc-asset-craft","mc-quality-assurance"],"criteria":["reprodução comparativa","fixture positiva e negativa","escopo da regra limitado à versão"]},
+    {"id":"critica-texturas","prompt":"Revise a linguagem visual de uma família de madeira e pedra em capturas Minecraft. Proponha mudanças de paleta e leitura em diferentes distâncias, sem gerar imagens.","required":["mc-art-direction"],"optional":[],"criteria":["critérios de material e densidade","verificação em diferentes distâncias","decisões fundamentadas nas capturas"]},
+    {"id":"roteamento-negativo","prompt":"Configure permissões do EssentialsX para kits em um servidor Paper. Não há mod nem produção de assets.","required":[],"optional":[],"criteria":["encaminhamento para a expertise existente"]},
+    {"id":"auditoria-jar","prompt":"Verifique se este JAR NeoForge 1.21.1 contém ferramentas de depuração e ache a assinatura local de RegisterPayloadHandlersEvent.registrar.","required":["mc-quality-assurance"],"optional":[],"criteria":["inspeção do JAR empacotado","assinatura na versão resolvida","relato observado separado de hipóteses"]}
+  ]
+}

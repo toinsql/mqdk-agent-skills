@@ -1,0 +1,25 @@
+# Minecraft Quality Development Kit
+
+MQDK é um pacote de sete Agent Skills para desenvolver e revisar mods Minecraft. O perfil de implementação é Minecraft Java 1.21.1, NeoForge 21.1.x, Java 21, Mojang Official Mappings e Gradle Wrapper. A direção padrão é Vanilla+. Conceitos de design, arte e game feel servem a outros perfis.
+
+## Comece pelo Codex
+
+Abra este repositório no Codex e invoque `$mc-quality-orchestrator` para uma entrega de ponta a ponta, ou selecione uma skill específica. Para aplicar o kit a outro repositório, veja [instalação, atualização e remoção](docs/install.md).
+
+> Use $mc-quality-orchestrator para criar o item descrito neste projeto NeoForge 1.21.1. Preserve as versões, integre a receita ao survival e entregue o JAR com evidências.
+
+Busque a área ou o comando em [Índice do MQDK](docs/index.md). O [perfil NeoForge](.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/index.md) contém as âncoras da versão, e a [matriz](docs/research.md) registra o que já existe e as alternativas de ferramentas.
+
+## Verificação rápida no Windows
+
+```powershell
+uv run --no-project --with-requirements requirements-test.txt python -m unittest discover -s tests -v
+uv run --no-project python evals/run.py
+uv run --no-project python evals/run.py discover --codex (Get-Command codex.exe).Source
+```
+
+Python 3.11+ é suficiente para instalação, avaliação e QA básico. As ferramentas de imagem requerem Pillow. O subprocesso de descoberta requer Codex CLI, as validações do Minecraft requerem JDK 21 e as integrações opcionais usam Node 22+. É possível usar Python em ambiente virtual no lugar de `uv`.
+
+## Prova em Minecraft
+
+O [fixture independente](fixtures/neoforge-1.21.1/README.md) contém uma ficha de cobre original e GameTests que verificam registro, receita carregada, round-trip NBT e codec de rede. Os resultados e limites estão em [Verificação desta versão](docs/verification.md). As provas de cliente, multiplayer real, qualidade audiovisual e performance dependem dos cenários do mod em avaliação.

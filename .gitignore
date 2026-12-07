@@ -1,0 +1,10 @@
+/.mqdk-work/
+/.mqdk/
+.gradle/
+build/
+run/
+__pycache__/
+*.pyc
+.venv/
+.mqdk-installed.json
+.mqdk-lock

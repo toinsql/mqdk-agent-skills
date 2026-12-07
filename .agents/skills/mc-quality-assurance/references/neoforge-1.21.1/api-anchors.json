@@ -1,0 +1,158 @@
+{
+  "registry": {
+    "net.neoforged.neoforge.registries.DeferredRegister": [
+      "register("
+    ],
+    "net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent": [],
+    "net.neoforged.fml.event.lifecycle.FMLClientSetupEvent": [],
+    "net.neoforged.fml.event.IModBusEvent": [],
+    "net.minecraft.core.component.DataComponentType$Builder": [
+      "persistent(",
+      "networkSynchronized("
+    ],
+    "net.neoforged.neoforge.attachment.AttachmentType$Builder": [
+      "serialize("
+    ],
+    "net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent": [
+      "registerBlock("
+    ],
+    "net.neoforged.neoforge.common.ModConfigSpec": [],
+    "net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent": [
+      "put("
+    ],
+    "net.minecraft.world.entity.ai.goal.Goal": [],
+    "net.minecraft.network.syncher.SynchedEntityData": [],
+    "net.minecraft.world.level.block.entity.BlockEntity": [
+      "setChanged("
+    ],
+    "net.minecraft.world.inventory.AbstractContainerMenu": [
+      "stillValid(",
+      "quickMoveStack("
+    ],
+    "net.neoforged.neoforge.client.event.RegisterMenuScreensEvent": [
+      "register("
+    ],
+    "net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent": [
+      "register("
+    ],
+    "net.neoforged.neoforge.data.event.GatherDataEvent": [
+      "includeServer(",
+      "includeClient("
+    ],
+    "net.minecraft.core.RegistrySetBuilder": [],
+    "net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider": [],
+    "net.neoforged.neoforge.event.AddReloadListenerEvent": [
+      "addListener("
+    ],
+    "net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent": [
+      "registerReloadListener("
+    ]
+  },
+  "network-save": {
+    "com.mojang.serialization.Codec": [
+      "intRange("
+    ],
+    "net.minecraft.network.codec.StreamCodec": [],
+    "net.minecraft.network.protocol.common.custom.CustomPacketPayload": [
+      "type("
+    ],
+    "net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent": [
+      "registrar("
+    ],
+    "net.neoforged.neoforge.network.registration.PayloadRegistrar": [
+      "playToServer(",
+      "playToClient("
+    ],
+    "net.neoforged.neoforge.network.handling.IPayloadContext": [
+      "player(",
+      "enqueueWork("
+    ],
+    "net.minecraft.world.item.ItemStack": [
+      "parse(",
+      "save(",
+      "STREAM_CODEC"
+    ],
+    "net.minecraft.gametest.framework.GameTest": [
+      "template("
+    ],
+    "net.neoforged.neoforge.gametest.GameTestHolder": [],
+    "net.neoforged.neoforge.gametest.PrefixGameTestTemplate": []
+  },
+  "render": {
+    "com.mojang.blaze3d.vertex.PoseStack": [
+      "pushPose(",
+      "popPose("
+    ],
+    "net.minecraft.client.renderer.MultiBufferSource": [
+      "getBuffer("
+    ],
+    "com.mojang.blaze3d.vertex.VertexConsumer": [
+      "addVertex(",
+      "setUv(",
+      "setColor("
+    ],
+    "net.minecraft.client.renderer.RenderType": [],
+    "com.mojang.blaze3d.systems.RenderSystem": [
+      "depthMask(",
+      "enableBlend("
+    ],
+    "net.minecraft.client.renderer.entity.EntityRenderer": [
+      "render("
+    ],
+    "net.minecraft.client.renderer.blockentity.BlockEntityRenderer": [
+      "render("
+    ],
+    "net.minecraft.client.model.geom.ModelPart": [
+      "resetPose("
+    ],
+    "net.minecraft.client.resources.model.BakedModel": [
+      "getQuads("
+    ],
+    "net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer": [
+      "renderByItem("
+    ],
+    "net.minecraft.client.renderer.ItemInHandRenderer": [
+      "renderHandsWithItems("
+    ],
+    "net.minecraft.client.renderer.entity.ItemRenderer": [
+      "render("
+    ],
+    "net.minecraft.world.item.ItemDisplayContext": [],
+    "net.neoforged.neoforge.client.extensions.common.IClientItemExtensions": [
+      "getHumanoidArmorModel(",
+      "getGenericArmorModel("
+    ],
+    "net.minecraft.client.gui.GuiGraphics": [
+      "pose(",
+      "enableScissor(",
+      "disableScissor("
+    ],
+    "net.minecraft.client.DeltaTracker": [],
+    "net.neoforged.neoforge.client.event.RenderLevelStageEvent": [
+      "getStage(",
+      "getCamera(",
+      "getPoseStack(",
+      "getModelViewMatrix(",
+      "net.minecraft.client.DeltaTracker getPartialTick("
+    ],
+    "net.neoforged.neoforge.client.event.EntityRenderersEvent$RegisterRenderers": [
+      "registerEntityRenderer(",
+      "registerBlockEntityRenderer("
+    ],
+    "net.neoforged.neoforge.client.event.EntityRenderersEvent$RegisterLayerDefinitions": [
+      "registerLayerDefinition("
+    ],
+    "net.neoforged.neoforge.client.event.EntityRenderersEvent$AddLayers": [
+      "getRenderer("
+    ],
+    "net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent": [
+      "registerSpriteSet("
+    ],
+    "net.neoforged.neoforge.client.event.RegisterGuiLayersEvent": [
+      "registerAbove("
+    ],
+    "net.neoforged.neoforge.client.event.RegisterShadersEvent": [
+      "registerShader("
+    ]
+  }
+}

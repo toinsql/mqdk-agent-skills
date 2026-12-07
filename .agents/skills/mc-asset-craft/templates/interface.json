@@ -1,0 +1,1 @@
+{"texture":"demo:textures/gui/bancada.png","textureSize":[256,256],"panelSize":[176,166],"states":["empty","ready","unavailable"],"checks":["escala da GUI","foco e teclado","legibilidade e contraste","slots e tooltip"]}

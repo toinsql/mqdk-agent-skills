@@ -1,0 +1,47 @@
+name: Validate MQDK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Validate tools and evaluation cases
+        run: |
+          python -m pip install -r requirements-test.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python evals/run.py
+      - name: Run real NeoForge fixture
+        run: |
+          $qa = '.agents/skills/mc-quality-assurance/scripts/qa.py'
+          python $qa run fixtures/neoforge-1.21.1 build runGameTestServer --out .mqdk-work/ci-fixture
+      - name: Inspect production JAR and resources
+        run: |
+          $jar = 'fixtures/neoforge-1.21.1/build/libs/mqdk-fixture-0.1.0.jar'
+          python .agents/skills/mc-quality-assurance/scripts/qa.py jar $jar
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $vanilla = 'fixtures/neoforge-1.21.1/build/moddev/artifacts/neoforge-21.1.268-client-extra-aka-minecraft-resources.jar'
+          python .agents/skills/mc-asset-craft/scripts/validate_assets.py $jar --external $vanilla
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixture-evidence
+          path: .mqdk-work/ci-fixture
+          if-no-files-found: ignore
