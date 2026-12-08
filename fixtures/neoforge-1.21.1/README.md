@@ -16,6 +16,8 @@ O source set `gameTest` contém as classes e estruturas de teste e fica fora de 
 jar --create --file build/mqdk-testonly.jar -C build/classes/java/gameTest . -C build/resources/gameTest .
 ```
 
+`test` executa sete casos JUnit da regra compartilhada pelo componente e pelo codec de rede. Para o cliente opcional com bibliotecas externas, use o [laboratório de runtime e MCTest](../../docs/tools.md). O source set `externalTools` só é configurado quando a execução fornece artefatos externos.
+
 Use [production.py](../../.agents/skills/mc-quality-assurance/scripts/production.py) com os caminhos do servidor NeoForge instalado oficialmente e de uma instância nova. Ele copia as bibliotecas e JARs selecionados, configura loopback e guarda log. O usuário pode indicar aceite da [EULA do Minecraft](https://www.minecraft.net/eula) com `--accept-eula`. Use `--game-tests build/mqdk-testonly.jar --namespace mqdkgametests` para a variante GameTest.
 
 Textura e NBT são originais deste fixture e podem ser regenerados com `python make_resources.py` e Pillow. Os arquivos Gradle Wrapper provêm do [MDK 82b1a8d](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle/tree/82b1a8d55938b8209e09848c626e5b8d0f9caaf9), com a licença Apache 2.0 no JAR. O bootstrap corresponde ao publicado na série Wrapper 8.14 e a distribuição executada continua 9.2.1, com SHA-256 fixado. [Checksums Gradle](https://gradle.org/release-checksums/)

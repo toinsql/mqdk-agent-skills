@@ -1,5 +1,7 @@
 # Infraestrutura e candidatos NeoForge 1.21.1
 
+As provas de operação, os comandos e os custos do laboratório 0.2 estão em [Ferramentas externas](tools.md) e [Evidências](external-verification.md). A matriz abaixo registra o levantamento de compatibilidade e seleção original.
+
 ## Skills existentes
 
 No checkout público `22fce5ac4bb0fd5b4bbe653848350558f7e6349a`, as 13 pastas canônicas em `.agents/skills` foram inventariadas e comparadas com a instalação local. Os arquivos correspondentes tinham o mesmo conteúdo após normalização de CRLF. As duas skills pessoais de NeoForge foram analisadas no diretório de usuário. Nada do upstream é necessário como cópia dentro do MQDK. [Jahrome907/minecraft-agent-skills](https://github.com/Jahrome907/minecraft-agent-skills/tree/22fce5ac4bb0fd5b4bbe653848350558f7e6349a)

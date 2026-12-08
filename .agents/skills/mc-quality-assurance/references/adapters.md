@@ -1,5 +1,7 @@
 # Integrações opcionais
 
+Use também as [receitas completas de QA 1.21.1](neoforge-1.21.1/external-qa.md) para preparar o laboratório, executar cenários e analisar os resultados.
+
 [adapters.mjs](../scripts/adapters.mjs) requer Node 22+. O arquivo de evidência deve ser novo. As ações de gameplay nos ambientes de QA ficam em cenários explícitos ou na sessão MCP interativa. O adaptador captura observações e consultas estáticas.
 
 ## MCTest

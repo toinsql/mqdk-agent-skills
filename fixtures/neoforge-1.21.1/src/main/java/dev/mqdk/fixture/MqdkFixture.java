@@ -19,7 +19,9 @@ public final class MqdkFixture {
         DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, ID);
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGE =
         COMPONENTS.register("charge", () -> DataComponentType.<Integer>builder()
-            .persistent(Codec.intRange(0, 64)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+            .persistent(Codec.intRange(0, ChargeRules.MAX))
+            .networkSynchronized(ByteBufCodecs.VAR_INT.map(ChargeRules::validate, ChargeRules::validate))
+            .build());
     public static final DeferredItem<Item> TOKEN = ITEMS.registerSimpleItem("copper_token", new Item.Properties());
 
     public MqdkFixture(IEventBus modBus) {

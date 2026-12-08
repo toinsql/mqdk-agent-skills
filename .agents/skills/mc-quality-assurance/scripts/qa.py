@@ -89,7 +89,7 @@ def call(command, cwd, log, timeout, env=None, *, input_allowed=False):
             raise
 
 
-def gradle(root, tokens, log, timeout, *, extra_env=None, interactive=False):
+def gradle_launch(root, tokens, extra_env=None):
     windows = os.name == "nt"
     wrapper = root / ("gradlew.bat" if windows else "gradlew")
     if not wrapper.is_file():
@@ -116,7 +116,12 @@ def gradle(root, tokens, log, timeout, *, extra_env=None, interactive=False):
         binary = subprocess.list2cmdline(command) + " gradlew.bat " + " ".join(parts)
     else:
         binary = [str(wrapper), *resolved_args]
-    return call(binary, root, log, timeout, env, input_allowed=interactive)
+    return binary, env
+
+
+def gradle(root, tokens, log, timeout, *, extra_env=None, interactive=False):
+    command, environment = gradle_launch(root, tokens, extra_env)
+    return call(command, root, log, timeout, environment, input_allowed=interactive)
 
 
 def windows_jvm_options(options):

@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const clientMethods = new Set(['status', 'snapshot', 'player', 'screenshot', 'world.list']);
 const serverMethods = new Set(['status', 'players', 'player', 'block', 'entities']);
@@ -11,6 +12,13 @@ async function mctest(side, port, method, args) {
   if (!methods?.has(method) || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
     throw new Error('Choose a documented read-only method for client/server and a local port');
   }
+  return mctestRequest(port, method, args);
+}
+
+export async function mctestRequest(port, method, args, timeoutMs = 12000) {
+  if (!/^\d+$/.test(String(port)) || Number(port) < 1 || Number(port) > 65535) {
+    throw new Error('Invalid MCTest loopback port');
+  }
   const socket = new WebSocket('ws://127.0.0.1:' + port + '/');
   try {
     return await new Promise((resolve, reject) => {
@@ -18,8 +26,10 @@ async function mctest(side, port, method, args) {
         clearTimeout(timeout);
         if (error) reject(error); else resolve(value);
       };
-      const timeout = setTimeout(() => finish(new Error('MCTest timeout')), 12000);
-      socket.addEventListener('open', () => socket.send(JSON.stringify({ id: 1, method, params: args })));
+      const timeout = setTimeout(() => finish(new Error('MCTest timeout: ' + method)), timeoutMs);
+      socket.addEventListener('open', () => {
+        socket.send(JSON.stringify({ id: 1, method, params: args }));
+      });
       socket.addEventListener('error', () => finish(new Error('MCTest connection failed')));
       socket.addEventListener('close', () => finish(new Error('MCTest closed the connection')));
       socket.addEventListener('message', (message) => {
@@ -72,7 +82,8 @@ async function mcdev(executable, argv, tool, params) {
     if (unavailable) return Promise.reject(unavailable);
     const id = ++count;
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => pending.get(id)?.(new Error('MCP request timed out: ' + method)), 30000);
+      const timer = setTimeout(() => pending.get(id)?.(new Error('MCP request timed out: ' + method)),
+        method === 'initialize' ? 120000 : 30000);
       pending.set(id, (error, value) => {
         clearTimeout(timer);
         pending.delete(id);
@@ -130,4 +141,6 @@ async function main() {
   console.log('Captured ' + backend + ' evidence: ' + evidence);
 }
 
-main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+}

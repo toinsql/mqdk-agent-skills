@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "minecraft": "1.21.1",
+  "loader": "NeoForge",
+  "java": 21,
+  "profiles": {
+    "photon": [
+      "photon",
+      "ldlib2"
+    ],
+    "ldlib2": [
+      "ldlib2"
+    ],
+    "effekseer": [
+      "aaa-particles"
+    ],
+    "geckolib": [
+      "geckolib"
+    ],
+    "azurelib": [
+      "azurelib"
+    ],
+    "pal": [
+      "pal"
+    ],
+    "spark": [
+      "spark"
+    ]
+  },
+  "artifacts": {
+    "geckolib": {
+      "modId": "geckolib",
+      "version": "4.8.4",
+      "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/gFmrC8Ru/geckolib-neoforge-1.21.1-4.8.4.jar",
+      "sha256": "a1b6ce25e8627aa7e748672eedb6b71af68e0993462313649c259f38e42bcac9",
+      "role": "runtime"
+    },
+    "azurelib": {
+      "modId": "azurelib",
+      "version": "3.1.10",
+      "url": "https://cdn.modrinth.com/data/7zlUOZvb/versions/qNDjR17P/azurelib-neo-1.21.1-3.1.10.jar",
+      "sha256": "fb251b15587de66cad6bd10a7753a43d1d4617856d656c1f899d2016c0b3a46f",
+      "role": "runtime"
+    },
+    "pal": {
+      "modId": "player_animation_library",
+      "version": "1.1.6+mc.1.21.1",
+      "url": "https://cdn.modrinth.com/data/ha1mEyJS/versions/yjxtkvnD/PlayerAnimationLibNeoforge-1.1.6%2Bmc.1.21.1.jar",
+      "sha256": "e41ee06000fc95444a482018ec24b3f1e79eb111ca6b8ca119e61ceabf9136c5",
+      "role": "runtime"
+    },
+    "photon": {
+      "modId": "photon",
+      "version": "2.2.9",
+      "url": "https://cdn.modrinth.com/data/gzevkJbM/versions/XQsukdXk/photon-neoforge-1.21.1-2.2.9-all.jar",
+      "sha256": "55b81682b315bad066ce25380f6a5a39e2d7be342982de860506e1130e066ada",
+      "role": "runtime"
+    },
+    "ldlib2": {
+      "modId": "ldlib2",
+      "version": "2.2.43",
+      "url": "https://cdn.modrinth.com/data/B1CBVXHX/versions/zMvbTr1D/ldlib2-neoforge-1.21.1-2.2.43-all.jar",
+      "sha256": "ea8dbfb2116cd22a056b8e801235c8b5e91e80d6aef0d36d6c0159bb3d9fd9e7",
+      "role": "runtime"
+    },
+    "aaa-particles": {
+      "modId": "aaa_particles",
+      "version": "2.0.0",
+      "url": "https://cdn.modrinth.com/data/En8uHTOK/versions/Xk0tXE88/aaa_particles-neoforge-1.21.1-2.0.0.jar",
+      "sha256": "cb3c7a1fb06c61120a07b26137a40b0a9e79b3e1b1b746b32098d716bf14a903",
+      "role": "runtime"
+    },
+    "spark": {
+      "modId": "spark",
+      "version": "1.10.109",
+      "url": "https://cdn.modrinth.com/data/l6YH9Als/versions/jg1XqG66/spark-1.10.109-neoforge.jar",
+      "sha256": "a23787e228aa077f64cdc9e00db82b47a8c689a256c8ce062eb6ccdae0562df1",
+      "role": "test"
+    }
+  }
+}

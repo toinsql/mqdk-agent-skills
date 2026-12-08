@@ -10,6 +10,8 @@ Abra este repositório no Codex e invoque `$mc-quality-orchestrator` para uma en
 
 Busque a área ou o comando em [Índice do MQDK](docs/index.md). O [perfil NeoForge](.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/index.md) contém as âncoras da versão, e a [matriz](docs/research.md) registra o que já existe e as alternativas de ferramentas.
 
+Use [Ferramentas externas](docs/tools.md) para preparar e executar os fluxos opcionais de autoria, runtime e QA.
+
 ## Verificação rápida no Windows
 
 ```powershell

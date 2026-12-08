@@ -11,4 +11,5 @@
 | Gradle, JAR, GameTest, servidor dedicado e MCTest | [QA](../.agents/skills/mc-quality-assurance/SKILL.md) |
 | Correções recorrentes, baseline e comparação | [Evolução](../.agents/skills/mc-knowledge-evolution/SKILL.md), [avaliações](../evals/README.md) |
 | Candidatos e cobertura existente | [Matriz](research.md) |
+| Automação externa, laboratório de runtime e seleção de ferramentas | [Ferramentas externas](tools.md) |
 | Atualização, remoção e Git | [Instalação](install.md) |

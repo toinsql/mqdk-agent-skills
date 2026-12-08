@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Autoria automatizável com codecs do Blockbench, exportação Effekseer, mídia FFmpeg e prévia com texturas locais.
+- Pins e sondas de execução NeoForge para Photon, LDLib2, AAA Particles, GeckoLib, AzureLib e PAL.
+- Laboratório de cliente com cenários MCTest, perfil spark salvo e resumido offline e consulta MCDev MCP real.
+- Sete casos JUnit complementam os GameTests. A documentação reúne provas, custos e limites por ferramenta.
+
 ## 0.1.0
 
 - Sete skills e um perfil NeoForge 1.21.1 com consulta ao Gradle, API local e referências de implementação e renderização.

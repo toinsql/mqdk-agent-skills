@@ -9,6 +9,7 @@ Use o Wrapper do projeto com JDK 21, NeoForge 21.1.x e Mojang Official Mappings.
 | HUD, render, modelo, textura em movimento, VFX | [Pipeline 1.21.1](rendering.md) |
 | QA de cliente, servidor, restart, GameTest e JAR | [Execução e provas](testing.md) |
 | Fazer a ponte com as skills de animação e VFX locais | [Integração](visual-integration.md) |
+| Preparar ferramentas externas de QA ou testar bibliotecas opcionais | [QA externo](external-qa.md) e [runtime externo](external-runtime.md) |
 
 Ao divergir, decida com os JARs e fontes efetivamente resolvidos. Leia o código vanilla apenas em sua instalação ou na saída de desenvolvimento permitida pelo projeto. As fontes upstream podem evoluir dentro da série 21.1.
 

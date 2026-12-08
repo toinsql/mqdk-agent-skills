@@ -1,0 +1,15 @@
+{
+  "seed": 617,
+  "requireMods": ["mctest", "mqdkfixture", "spark"],
+  "artifacts": [{"directory": "config/spark", "suffix": ".sparkprofile"}],
+  "steps": [
+    {"id": "scale", "method": "window.resize", "params": {"width": 1024, "height": 640}},
+    {"id": "give-fixture-item", "method": "command", "params": {"command": "give @s mqdkfixture:copper_token"},
+     "expect": [{"path": "/output/0/text", "includes": "Copper Token"}]},
+    {"id": "world-snapshot", "method": "snapshot"},
+    {"id": "frame", "method": "screenshot", "expect": [{"path": "/width", "exists": true}]},
+    {"id": "spark-start", "method": "command", "params": {"command": "spark profiler start --force-java-sampler"}},
+    {"id": "spark-stop-local", "method": "command", "delayMs": 5000,
+     "params": {"command": "spark profiler stop --save-to-file"}}
+  ]
+}
