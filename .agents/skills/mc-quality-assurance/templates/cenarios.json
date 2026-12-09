@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "seed": 12493,
+  "scenarios": [
+    {
+      "id": "reinicio-inventario",
+      "mode": "dedicated",
+      "given": ["Instância descartável, dois clientes e um bloco com inventário vazio em 0 64 0"],
+      "actions": ["A deposita três itens", "B observa enquanto A retira um", "Pare o servidor com stop", "Reinicie no mesmo mundo e B reabra o inventário"],
+      "expected": ["B vê as alterações de A sem reconectar", "Após reiniciar há exatamente dois itens"],
+      "capture": ["Slots de ambos os clientes antes e depois", "Log de shutdown e segundo boot"]
+    },
+    {
+      "id": "gui-legivel",
+      "mode": "client",
+      "given": ["Inventário com itens nomeados, idioma pt_br e resolução 1280x720"],
+      "actions": ["Abra o menu em escalas GUI 2 e 3", "Navegue com teclado", "Passe o foco pelo slot de saída"],
+      "expected": ["Texto e ícones visíveis sem sobreposição", "Foco e tooltip permanecem legíveis"],
+      "capture": ["PNG em cada escala e snapshot dos widgets"]
+    }
+  ]
+}

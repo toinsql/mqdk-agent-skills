@@ -1,0 +1,27 @@
+import groovy.json.JsonOutput
+
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects { candidate ->
+        def javaSets = candidate.extensions.findByName('sourceSets')
+        if (javaSets == null) return
+        candidate.tasks.register('mqdkClasspath') {
+            def scope = System.getenv('MQDK_CLASSPATH_SCOPE') ?: 'compileClasspath'
+            def configuration = candidate.configurations.getByName(scope)
+            def main = javaSets.getByName('main')
+            def files = scope == 'compileClasspath' ? main.compileClasspath : configuration
+            dependsOn files
+            doLast {
+                System.getenv('MQDK_CLASSPATH_OUTPUT').with { output ->
+                    new File(output).text = JsonOutput.toJson([
+                        project: candidate.path,
+                        configuration: scope,
+                        files: files.files.collect { it.absolutePath },
+                        components: configuration.incoming.resolutionResult.allComponents.collect { component ->
+                            component.moduleVersion?.toString() ?: component.id.displayName
+                        }.sort()
+                    ])
+                }
+            }
+        }
+    }
+}

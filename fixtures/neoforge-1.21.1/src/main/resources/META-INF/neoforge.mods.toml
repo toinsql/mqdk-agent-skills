@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="mqdkfixture"
+version="0.1.0"
+displayName="MQDK Fixture"
+description="Fixture for Minecraft 1.21.1 compatibility tests."
+[[dependencies.mqdkfixture]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.mqdkfixture]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+ordering="NONE"
+side="BOTH"

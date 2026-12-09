@@ -1,0 +1,93 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = '0.1.0'
+group = 'dev.mqdk.fixture'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+sourceSets {
+    compatExamples {
+        java.setSrcDirs([providers.gradleProperty('mqdkCompatExamplesDir').getOrElse(
+            '../../.agents/skills/mc-quality-assurance/templates/neoforge-1.21.1/java')])
+    }
+    gameTest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo sourceSets.gameTest
+    addModdingDependenciesTo sourceSets.compatExamples
+    mods {
+        mqdkfixture { sourceSet sourceSets.main }
+        mqdkgametests { sourceSet sourceSets.gameTest }
+    }
+    runs {
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gameTest
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'mqdkgametests'
+        }
+        client {
+            client()
+            gameDirectory = file('run/client')
+            loadedMods = [mods.mqdkfixture]
+        }
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+            loadedMods = [mods.mqdkfixture]
+        }
+    }
+}
+
+tasks.named('check') { dependsOn tasks.named('gameTestClasses'), tasks.named('compileCompatExamplesJava') }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+def externalDirectory = providers.environmentVariable('MQDK_FIXTURE_EXTERNAL_JARS')
+if (externalDirectory.isPresent()) {
+    def externalJars = fileTree(externalDirectory.get()) { include '*.jar' }
+    def compileDirectory = providers.environmentVariable('MQDK_FIXTURE_PROBE_CLASSPATH').getOrElse(externalDirectory.get())
+    def gameDirectoryPath = providers.environmentVariable('MQDK_FIXTURE_GAME_DIR').getOrElse('run/external')
+    def externalGameDirectory = file(gameDirectoryPath)
+    def externalTools = sourceSets.create('externalTools')
+    dependencies.add(externalTools.compileOnlyConfigurationName, fileTree(compileDirectory) { include '*.jar' })
+    neoForge {
+        addModdingDependenciesTo externalTools
+        mods {
+            mqdkexternal { sourceSet externalTools }
+        }
+        runs {
+            externalClient {
+                client()
+                sourceSet = externalTools
+                gameDirectory = externalGameDirectory
+                loadedMods = [mods.mqdkfixture, mods.mqdkexternal]
+                systemProperty 'mctest.port', providers.environmentVariable('MQDK_FIXTURE_MCTEST_PORT').getOrElse('25599')
+                systemProperty 'mqdk.external.autoQuit', providers.environmentVariable('MQDK_FIXTURE_AUTO_QUIT').getOrElse('true')
+            }
+        }
+    }
+    def stageExternalMods = tasks.register('stageExternalMods', Copy) {
+        from externalJars
+        into new File(externalGameDirectory, 'mods')
+    }
+    tasks.named('runExternalClient') { dependsOn stageExternalMods }
+}

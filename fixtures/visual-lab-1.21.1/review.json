@@ -1,0 +1,492 @@
+{
+  "seed": 617,
+  "requireMods": [
+    "mctest",
+    "mqdkart"
+  ],
+  "steps": [
+    {
+      "id": "framebuffer",
+      "method": "window.resize",
+      "params": {
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "stage",
+      "method": "command",
+      "params": {
+        "command": "function mqdkart:stage"
+      },
+      "delayMs": 4000
+    },
+    {
+      "id": "alloy-in-hand",
+      "method": "selectSlot",
+      "params": {
+        "slot": 0
+      },
+      "expect": [
+        {
+          "path": "/item/item",
+          "equals": "mqdkart:alloy"
+        }
+      ]
+    },
+    {
+      "id": "stage-view",
+      "method": "screenshot",
+      "params": {},
+      "delayMs": 650
+    },
+    {
+      "id": "inventory-key",
+      "method": "keybind",
+      "params": {
+        "name": "key.inventory"
+      },
+      "delayMs": 450
+    },
+    {
+      "id": "inventory-screen",
+      "method": "snapshot",
+      "expect": [
+        {
+          "path": "/screen/simpleName",
+          "equals": "CreativeModeInventoryScreen"
+        }
+      ]
+    },
+    {
+      "id": "inventory-view",
+      "method": "screenshot"
+    },
+    {
+      "id": "inventory-close",
+      "method": "closeScreen"
+    },
+    {
+      "id": "preview-key",
+      "method": "keybind",
+      "params": {
+        "name": "key.mqdkart.preview"
+      },
+      "delayMs": 250
+    },
+    {
+      "id": "baseline-screen",
+      "method": "snapshot",
+      "expect": [
+        {
+          "path": "/screen/simpleName",
+          "equals": "SampleScreen"
+        },
+        {
+          "path": "/guiScale",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "method": "screenshot"
+    },
+    {
+      "id": "reload-guided",
+      "method": "reloadResources",
+      "expect": [
+        {
+          "path": "/reloadMs",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "id": "guided-screen",
+      "method": "snapshot",
+      "params": {},
+      "delayMs": 450,
+      "expect": [
+        {
+          "path": "/screen/simpleName",
+          "equals": "SampleScreen"
+        }
+      ]
+    },
+    {
+      "id": "guided",
+      "method": "screenshot"
+    },
+    {
+      "id": "set-scale-one",
+      "method": "key",
+      "params": {
+        "key": 49
+      }
+    },
+    {
+      "id": "scale-one-screen",
+      "method": "snapshot",
+      "delayMs": 250,
+      "expect": [
+        {
+          "path": "/screen/simpleName",
+          "equals": "SampleScreen"
+        },
+        {
+          "path": "/guiScale",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "scale-one",
+      "method": "screenshot"
+    },
+    {
+      "id": "restore-scale-two",
+      "method": "key",
+      "params": {
+        "key": 50
+      }
+    },
+    {
+      "id": "preview-close",
+      "method": "closeScreen"
+    },
+    {
+      "id": "final-hand-and-drop",
+      "method": "screenshot",
+      "delayMs": 350
+    },
+    {
+      "id": "final-inventory-open",
+      "method": "keybind",
+      "params": {"name": "key.inventory"},
+      "delayMs": 250
+    },
+    {
+      "id": "final-inventory",
+      "method": "screenshot"
+    },
+    {
+      "id": "final-inventory-close",
+      "method": "closeScreen"
+    },
+    {
+      "id": "detail-camera",
+      "method": "command",
+      "params": {
+        "command": "tp @s 0.5 80 1.0 0 12"
+      },
+      "delayMs": 350
+    },
+    {
+      "id": "glint-effect",
+      "method": "command",
+      "params": {
+        "command": "function mqdkart:effects"
+      }
+    },
+    {
+      "id": "detail-view",
+      "method": "screenshot"
+    },
+    {
+      "id": "animation-view",
+      "method": "screenshot",
+      "delayMs": 350
+    },
+    {
+      "id": "loot",
+      "method": "command",
+      "params": {
+        "command": "loot give @s loot mqdkart:blocks/alloy_panel"
+      },
+      "expect": [
+        {
+          "path": "/output/0/text",
+          "includes": "Dropped 1 [Alloy panel]"
+        }
+      ]
+    },
+    {
+      "id": "entities-present",
+      "method": "entities",
+      "params": {
+        "radius": 10
+      },
+      "expect": [
+        {
+          "path": "/total",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "craft-survival",
+      "method": "command",
+      "params": {
+        "command": "gamemode survival"
+      }
+    },
+    {
+      "id": "craft-clear",
+      "method": "command",
+      "params": {
+        "command": "clear @s"
+      }
+    },
+    {
+      "id": "unlock-guided",
+      "method": "command",
+      "params": {
+        "command": "recipe give @s mqdkart:alloy"
+      },
+      "expect": [
+        {
+          "path": "/output/0/text",
+          "includes": "Unlocked 1"
+        }
+      ]
+    },
+    {
+      "id": "baseline-iron",
+      "method": "command",
+      "params": {
+        "command": "item replace entity @s hotbar.0 with minecraft:iron_ingot 3"
+      }
+    },
+    {
+      "id": "baseline-copper",
+      "method": "command",
+      "params": {
+        "command": "item replace entity @s hotbar.1 with minecraft:copper_ingot 3"
+      }
+    },
+    {
+      "id": "craft-open-baseline",
+      "method": "keybind",
+      "params": {
+        "name": "key.inventory"
+      },
+      "delayMs": 350
+    },
+    {
+      "id": "baseline-menu",
+      "method": "snapshot",
+      "expect": [
+        {
+          "path": "/screen/simpleName",
+          "equals": "InventoryScreen"
+        }
+      ]
+    },
+    {
+      "id": "baseline-hold-iron",
+      "method": "clickSlot",
+      "params": {
+        "index": 36,
+        "button": 0,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "baseline-grid-iron",
+      "method": "clickSlot",
+      "params": {
+        "index": 1,
+        "button": 1,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "baseline-return-iron",
+      "method": "clickSlot",
+      "params": {
+        "index": 36,
+        "button": 0,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "baseline-hold-copper",
+      "method": "clickSlot",
+      "params": {
+        "index": 37,
+        "button": 0,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "baseline-grid-copper-a",
+      "method": "clickSlot",
+      "params": {
+        "index": 2,
+        "button": 1,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "baseline-grid-copper-b",
+      "method": "clickSlot",
+      "params": {
+        "index": 3,
+        "button": 1,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "baseline-grid-copper-c",
+      "method": "clickSlot",
+      "params": {
+        "index": 4,
+        "button": 1,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "craft-baseline",
+      "method": "clickSlot",
+      "params": {
+        "index": 0,
+        "button": 0,
+        "clickType": "QUICK_MOVE"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "close-baseline",
+      "method": "closeScreen",
+      "delayMs": 450
+    },
+    {
+      "id": "baseline-yield",
+      "method": "command",
+      "params": {
+        "command": "clear @s mqdkart:alloy 0"
+      },
+      "expect": [
+        {
+          "path": "/output/0/text",
+          "includes": "Found 1 matching item"
+        }
+      ]
+    },
+    {
+      "id": "recraft-clear",
+      "method": "command",
+      "params": {
+        "command": "clear @s"
+      }
+    },
+    {
+      "id": "guided-iron",
+      "method": "command",
+      "params": {
+        "command": "item replace entity @s hotbar.0 with minecraft:iron_ingot 3"
+      }
+    },
+    {
+      "id": "guided-copper",
+      "method": "command",
+      "params": {
+        "command": "item replace entity @s hotbar.1 with minecraft:copper_ingot 3"
+      }
+    },
+    {
+      "id": "craft-open-guided",
+      "method": "keybind",
+      "params": {
+        "name": "key.inventory"
+      },
+      "delayMs": 350
+    },
+    {
+      "id": "guided-menu",
+      "method": "snapshot",
+      "expect": [
+        {
+          "path": "/screen/simpleName",
+          "equals": "InventoryScreen"
+        }
+      ]
+    },
+    {
+      "id": "guided-hold-iron",
+      "method": "clickSlot",
+      "params": {
+        "index": 36,
+        "button": 0,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "guided-grid-iron",
+      "method": "clickSlot",
+      "params": {
+        "index": 1,
+        "button": 0,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "guided-hold-copper",
+      "method": "clickSlot",
+      "params": {
+        "index": 37,
+        "button": 0,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "guided-grid-copper",
+      "method": "clickSlot",
+      "params": {
+        "index": 2,
+        "button": 0,
+        "clickType": "PICKUP"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "craft-guided",
+      "method": "clickSlot",
+      "params": {
+        "index": 0,
+        "button": 0,
+        "clickType": "QUICK_MOVE"
+      },
+      "delayMs": 140
+    },
+    {
+      "id": "close-guided",
+      "method": "closeScreen",
+      "delayMs": 450
+    },
+    {
+      "id": "guided-yield",
+      "method": "command",
+      "params": {
+        "command": "clear @s mqdkart:alloy 0"
+      },
+      "expect": [
+        {
+          "path": "/output/0/text",
+          "includes": "Found 3 matching item"
+        }
+      ]
+    }
+  ]
+}

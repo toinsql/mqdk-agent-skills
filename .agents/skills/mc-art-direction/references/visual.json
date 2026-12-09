@@ -1,0 +1,9 @@
+[
+  {"id":"minecraft:iron_ingot","tipo":"item","material":"metal","ler":"contraste entre face clara e borda, reconhecimento no inventário","fonte":"https://minecraft.wiki/w/Iron_Ingot"},
+  {"id":"minecraft:oak_log","tipo":"bloco","material":"madeira","ler":"separação da casca e do topo, repetição entre blocos","fonte":"https://minecraft.wiki/w/Oak#Wood"},
+  {"id":"minecraft:moss_block","tipo":"bloco","material":"vegetação","ler":"manchas de tom em área ampla e transição com pedras","fonte":"https://minecraft.wiki/w/Moss_Block"},
+  {"id":"minecraft:stone_bricks","tipo":"estrutura","material":"pedra","ler":"juntas, variação controlada e ritmo em paredes","fonte":"https://minecraft.wiki/w/Stone_Bricks"},
+  {"id":"minecraft:iron_golem","tipo":"entidade","material":"metal","ler":"silhueta ao longe e peso na pose de ataque","fonte":"https://minecraft.wiki/w/Iron_Golem"},
+  {"id":"minecraft:smithing_table","tipo":"interface","material":"metal","ler":"sinalização do papel de cada slot e leitura na escala GUI real","fonte":"https://minecraft.wiki/w/Smithing_Table"},
+  {"id":"minecraft:dripstone_caves","tipo":"bioma","material":"pedra","ler":"ritmo vertical, marco e contraste entre faixas","fonte":"https://minecraft.wiki/w/Dripstone_Caves"}
+]

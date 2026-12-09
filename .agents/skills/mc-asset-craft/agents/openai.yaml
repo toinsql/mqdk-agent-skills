@@ -1,0 +1,3 @@
+interface:
+  display_name: "Produção de assets Minecraft"
+  short_description: "Produza e valide texturas, modelos e atlas"

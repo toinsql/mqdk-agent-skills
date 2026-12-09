@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.1",
+  "textures": {"all": "minecraft:block/copper_block", "particle": "minecraft:block/copper_block"},
+  "elements": [
+    {
+      "from": [4, 2, 4],
+      "to": [12, 14, 12],
+      "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 22.5, "rescale": true},
+      "faces": {
+        "north": {"uv": [0, 0, 8, 12], "texture": "#all"},
+        "east": {"uv": [0, 0, 8, 12], "texture": "#all"},
+        "south": {"uv": [0, 0, 8, 12], "texture": "#all"},
+        "west": {"uv": [0, 0, 8, 12], "texture": "#all"},
+        "up": {"uv": [0, 0, 8, 8], "texture": "#all"},
+        "down": {"uv": [0, 0, 8, 8], "texture": "#all"}
+      }
+    }
+  ]
+}
