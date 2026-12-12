@@ -1,5 +1,9 @@
 # Changelog
 
+## Não publicado
+
+- As skills de design e game feel passaram a exigir cenários prévios, comparação proporcional de alternativas e evidência temporal do feedback. O marco 1 inclui uma fixture determinística da prensa de junco.
+
 ## 0.2.0
 
 - Autoria automatizável com codecs do Blockbench, exportação Effekseer, mídia FFmpeg e prévia com texturas locais.
