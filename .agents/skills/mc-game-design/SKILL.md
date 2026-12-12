@@ -15,4 +15,6 @@ Comece pelo que o jogador deseja fazer e pelo contexto vanilla em que encontrar�
 
 Documente as hipóteses e use [a ficha de cenário](templates/cenario.md) para reproduzir um caso inicial, um de domínio e um caso de abuso ou frustração. Compare as medidas de execução antes de ajustar valores. Registre diferenças entre intenção, observação e revisão.
 
+Para a prova inicial, preserve recursos existentes ou use placeholders provisórios. Encaminhe raster autoral a [mc-art-orchestrator](../mc-art-orchestrator/SKILL.md) com o cenário e o papel de cada peça.
+
 Recupere um caso de [sobrevivência, interação ou exploração](../mc-art-direction/references/biblioteca/README.md) quando precisar de um comparador. Use `references.py search progressao sobrevivencia --view gameplay` na skill de arte e extraia uma hipótese mensurável.

@@ -1,0 +1,982 @@
+{
+  "schema_version": 1,
+  "project": "survey-gauge",
+  "revision": "r01",
+  "prompt_language": "en",
+  "diagnosis": {
+    "inspected": [
+      "Fixture NeoForge existente: registro, receita, camada layer0 e PNG de cobre.",
+      "Modelo da demonstração: seis UVs explícitos e quatro vistas derivadas de geometria.",
+      "Biblioteca MQDK: materiais e interação. Âncoras locais: lingote, pepita, cobre, fornalha e botão.",
+      "Interface, código da tela e item medidor são propostos. Sem runtime, VFX ou animações nesta fatia."
+    ],
+    "gameplay": "O jogador usa uma ficha de cobre para calibrar o medidor. O painel mantém o encaixe e o controle visíveis na mesma direção.",
+    "scope": "Editar o sprite original da ficha. Preservar a geometria de demonstração e criar o ícone, o atlas e as peças do painel propostas."
+  },
+  "art_bible": {
+    "version": "r01",
+    "fantasy": "A compact copper surveying tool for a field worker: stamped token, shallow instrument, functional bench panel.",
+    "style": "Vanilla+ with grounded Minecraft material value steps and compact inventory silhouettes.",
+    "user_requirements": [
+      "Usar Vanilla+ como padrão, manter a grade, preservar a geometria e demonstrar peças de UI separadas."
+    ],
+    "director_decisions": [
+      "Associar a ficha macia e redonda à caixa quadrada pelo cobre e por uma marca curta.",
+      "Usar ardósia no miolo do medidor e no painel para que o cobre indique a função."
+    ],
+    "official_cues": "Use stepped silhouettes, clustered texels, game-rendered labels and readable vanilla-scale slots.",
+    "original_cues": "The short off-center index and square recess are this family's motifs.",
+    "silhouette": "Read the small round token and square instrument in grayscale before adding metal color.",
+    "proportions": "Make the gauge body shallow. Keep the token thinner and preserve its original bounding box.",
+    "perspective": "A restrained three-quarter icon, orthographic atlas guides and frontal UI.",
+    "lighting": "Light from above left, with light only on exposed edges and short ribs; place contact shadow under the lip.",
+    "contrast": "One highest-value cluster on the functional index. Keep slot bevels readable while the background stays quiet.",
+    "density": "Icons are 16×16; the atlas is 64×32 at 2 texels/model-unit; screens use 1 texel per logical GUI pixel.",
+    "geometry": "Keep the mesh and exact face bindings from M001. Keep the UI widgets independent.",
+    "alpha": "Use binary alpha and empty unused atlas space. Leave edge texels crisp.",
+    "vfx": "No effect is commissioned for this family in this pass.",
+    "ui": "Keep separate panel and button images, consistent margin thickness, calm caption area and four control states.",
+    "family_rules": "Share copper and slate by role. Repeat the gauge index as a short detail, never a repeated surface pattern.",
+    "review": "Compare 1×, grayscale and light/dark backgrounds. Inspect token in inventory, gauge in hand and controls at GUI 1 and 2.",
+    "palettes": {
+      "copper": {
+        "ramp": [
+          "#3C2924",
+          "#683A2E",
+          "#A65A3D",
+          "#C77B50",
+          "#E6AD74"
+        ],
+        "exception": "Use the lightest step on short exposed copper edges only."
+      },
+      "slate": {
+        "ramp": [
+          "#202830",
+          "#303D47",
+          "#495764",
+          "#647480"
+        ],
+        "exception": "The UI hover bevel can use the upper step as a state cue."
+      }
+    }
+  },
+  "families": [
+    {
+      "id": "F01",
+      "name": "Calibração de cobre",
+      "brief": "A round stamped token unlocks a square copper and slate instrument.",
+      "scene": "Inventário e mão, carga da ficha e quatro estados do controle em GUI 1 e 2.",
+      "reference_ids": [
+        "R001",
+        "R002",
+        "R007"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "I001",
+      "family_id": "F01",
+      "kind": "item",
+      "name": "Ficha de cobre",
+      "summary_pt": "Reduza o destaque central a uma marca curta e separe a face superior, o aro e a base escura. Preserve a silhueta existente.",
+      "version": "r01",
+      "status": "inconsistent",
+      "action": "EDIT",
+      "destination": {
+        "path": "fixtures/neoforge-1.21.1/src/main/resources/assets/mqdkfixture/textures/item/copper_token.png",
+        "proposed": false,
+        "locator": "mqdkfixture:copper_token · models/item/copper_token.json · layer0"
+      },
+      "reference_ids": [
+        "R001",
+        "R002"
+      ],
+      "brief": {
+        "purpose": "Spend one token to calibrate the gauge.",
+        "form": "Round stamped token with four short stepped corners and low thickness.",
+        "orientation": "Keep the current 16×16 framing and outline, light from upper left.",
+        "detail": "Separate top, 1-texel copper lip and dark underside. Use a short uneven glint on the upper lip.",
+        "originality": "Keep the token shape and replace its broad center emphasis with a small off-center index tick.",
+        "defects": "The existing centered mark dominates the surface and the dark outline runs too evenly around the token.",
+        "restrictions": "Do not add a star, bright full rim, a second outline, or alter the outside silhouette.",
+        "acceptance": "Read as a flat round token distinct from the square I002 in monochrome at 1×.",
+        "reference_use": {
+          "R001": "Take the short copper highlight and the darker lower plane.",
+          "R002": "Take the clear empty margins and irregular stepped edges."
+        }
+      },
+      "evidence": [
+        "PNG, JSON layer0, registro e receita da ficha no fixture NeoForge.",
+        "Use a ficha atual como base para o retoque do aro e do centro."
+      ],
+      "source": {
+        "path": "fixtures/neoforge-1.21.1/src/main/resources/assets/mqdkfixture/textures/item/copper_token.png",
+        "authorized_for_handoff": true
+      },
+      "raster": {
+        "layout": "icons",
+        "native": [
+          16,
+          16
+        ],
+        "density": {
+          "unit": "texels/icon-slot",
+          "value": 16
+        },
+        "projection": "top-left, two-tone shallow bevel",
+        "alpha": "binary",
+        "lock_source_silhouette": true,
+        "materials": [
+          "copper"
+        ]
+      }
+    },
+    {
+      "id": "I002",
+      "family_id": "F01",
+      "kind": "item",
+      "name": "Medidor de trilha",
+      "summary_pt": "Crie um ícone quadrado e raso, com chanfro de cobre e rebaixo de ardósia. A marca curta corresponde à face norte do atlas.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/textures/item/survey_gauge.png",
+        "proposed": true,
+        "locator": "mqdkdemo:survey_gauge · proposed inventory layer0; M001 held view"
+      },
+      "reference_ids": [
+        "R001",
+        "R002"
+      ],
+      "brief": {
+        "purpose": "Identify the calibratable survey instrument in the hotbar.",
+        "form": "Square 8-texel slate face with a chamfered copper casing. Leave two transparent texels near the furthest corner.",
+        "orientation": "Three-quarter view with a shallow visible top and narrow right edge.",
+        "detail": "Slate recess over a copper case; one offset tick carries the brightest tone.",
+        "originality": "Use a square surveying recess and short tick unique to this gauge family.",
+        "defects": "Blank slot. Make it distinct from a round token and from vanilla navigation items.",
+        "restrictions": "No circular needle, painted text, ornamental second rim, or glow.",
+        "acceptance": "I002 reads as a square instrument in gray; the recess and tick correspond to M001 and T001.",
+        "reference_use": {
+          "R001": "Group highlights near the upper edge and keep the underside darker.",
+          "R002": "Use deliberate empty space around the recognizable silhouette."
+        }
+      },
+      "evidence": [
+        "Sprite proposto. A geometria técnica M001 já existe."
+      ],
+      "raster": {
+        "layout": "icons",
+        "native": [
+          16,
+          16
+        ],
+        "density": {
+          "unit": "texels/icon-slot",
+          "value": 16
+        },
+        "projection": "top-left, two-tone shallow bevel",
+        "alpha": "binary",
+        "materials": [
+          "copper",
+          "slate"
+        ]
+      }
+    },
+    {
+      "id": "M001",
+      "family_id": "F01",
+      "kind": "model",
+      "name": "Carcaça do medidor",
+      "summary_pt": "Preserve a geometria e as vistas. A textura da face norte comunica o rebaixo.",
+      "version": "r01",
+      "status": "existing",
+      "action": "KEEP",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/models/item/survey_gauge.json",
+        "proposed": false,
+        "locator": "Java model geometry · north/south/west/east/up/down reference #case"
+      },
+      "reference_ids": [
+        "R003",
+        "R006"
+      ],
+      "brief": {
+        "purpose": "Show the device in the held view.",
+        "form": "Single 8×8×4 model-unit housing.",
+        "orientation": "Front north, right east; check back and top.",
+        "detail": "No geometry change. Texture conveys the front recess.",
+        "originality": "Shallow square case with off-center tick in T001.",
+        "defects": "The reference mesh is ready; raster finish is pending.",
+        "restrictions": "Keep vertices, UV edges and proportions.",
+        "acceptance": "All six atlas faces match the wire views.",
+        "reference_use": {
+          "R003": "Use rust-copper field and edge value separation.",
+          "R006": "Use the real outline and verify the visible plane orientations."
+        }
+      },
+      "evidence": [
+        "JSON de modelo existente, projeções técnicas derivadas dos vértices."
+      ],
+      "model": {
+        "format": "Java block/item model JSON",
+        "scale": "16 model units per block; 8×8×4 housing",
+        "lock_geometry": true,
+        "views": {
+          "front": "R006",
+          "right": "R006",
+          "back": "R006",
+          "top": "R006"
+        }
+      }
+    },
+    {
+      "id": "T001",
+      "family_id": "F01",
+      "kind": "uv",
+      "name": "Atlas da carcaça",
+      "summary_pt": "Pinte as seis faces na orientação do modelo. Reserve o rebaixo e o índice para a face norte e confira as costuras.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/textures/item/survey_gauge_uv.png",
+        "proposed": true,
+        "locator": "M001 / #case; normalized JSON UV mapped into a 64×32 atlas"
+      },
+      "reference_ids": [
+        "R003",
+        "R006"
+      ],
+      "brief": {
+        "purpose": "Paint the held case and connect its appearance to I002.",
+        "form": "Front recess with two larger slate planes; side faces are shallow copper; underside is unadorned.",
+        "orientation": "Use native north/up labels and the four orthographic views to orient depth.",
+        "detail": "A warm bevel edge steps down into the slate face; carry casing luminance through side edges.",
+        "originality": "Repeat the single offset calibration tick of I002 only on the north plane.",
+        "defects": "Blank atlas. Face separation and upper-edge orientation are the first review targets.",
+        "restrictions": "Paint only the six named islands, preserve shared edges, leave unused atlas pixels transparent.",
+        "acceptance": "Each island fits its face, all seams remain coherent at 1×, front face matches I002.",
+        "reference_use": {
+          "R003": "Read a broader copper field from a few warm steps, without copying any tile.",
+          "R006": "Check north, east, south and up view proportions before placing groups."
+        }
+      },
+      "evidence": [
+        "Coordenadas calculadas das seis faces UV do JSON M001 para 64×32."
+      ],
+      "raster": {
+        "layout": "uv",
+        "native": [
+          64,
+          32
+        ],
+        "density": {
+          "unit": "texels/model-unit",
+          "value": 2
+        },
+        "projection": "unwrapped Java cuboid atlas",
+        "alpha": "binary",
+        "materials": [
+          "copper",
+          "slate"
+        ]
+      },
+      "uv": {
+        "layout": "north and south top row, west/east to the right, up/down lower row; no overlap",
+        "lock_islands": true,
+        "faces": [
+          {
+            "name": "north",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          },
+          {
+            "name": "south",
+            "rect": [
+              16,
+              0,
+              32,
+              16
+            ]
+          },
+          {
+            "name": "west",
+            "rect": [
+              32,
+              0,
+              40,
+              16
+            ]
+          },
+          {
+            "name": "east",
+            "rect": [
+              40,
+              0,
+              48,
+              16
+            ]
+          },
+          {
+            "name": "up",
+            "rect": [
+              0,
+              16,
+              16,
+              24
+            ]
+          },
+          {
+            "name": "down",
+            "rect": [
+              16,
+              16,
+              32,
+              24
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "U001",
+      "family_id": "F01",
+      "kind": "ui",
+      "name": "Painel de calibração",
+      "summary_pt": "Deixe áreas calmas para os textos do jogo e coloque o encaixe rebaixado no mesmo eixo do botão independente.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/textures/gui/calibration_panel.png",
+        "proposed": true,
+        "locator": "SurveyGaugeScreen · panel sprite at 0,0 logical GUI"
+      },
+      "reference_ids": [
+        "R004"
+      ],
+      "brief": {
+        "purpose": "Hold the gauge input and the calibration action together in one compact window.",
+        "form": "Rectangular 176×166 background with a 1-pixel bevel, recessed input seat and open label areas.",
+        "orientation": "Frontal along the GUI grid, upper-left light.",
+        "detail": "Slate base, quiet title/bottom inventory areas, copper only on a tiny index at the input seat.",
+        "originality": "Align the pocket and control on the same flow axis and repeat I002's notch.",
+        "defects": "Blank. The input seat needs depth and the panel center needs a quiet field.",
+        "restrictions": "No control state baked into the panel, no text or fullscreen mockup, preserve proportions.",
+        "acceptance": "At GUI 1 and 2 the pocket, game text and separate control remain distinct.",
+        "reference_use": {
+          "R004": "Use the contrast between a quiet panel and the sunken utilitarian slots."
+        }
+      },
+      "evidence": [
+        "Painel funcional proposto. Controle em sprites separados U002–U005."
+      ],
+      "raster": {
+        "layout": "gui",
+        "native": [
+          176,
+          166
+        ],
+        "density": {
+          "unit": "texels/gui-pixel",
+          "value": 1
+        },
+        "projection": "fixed frontal GUI panel",
+        "alpha": "binary",
+        "materials": [
+          "slate",
+          "copper"
+        ]
+      },
+      "ui": {
+        "screen": "SurveyGaugeScreen (proposed)",
+        "element": "panel",
+        "state": "static",
+        "position": [
+          0,
+          0
+        ],
+        "scaling": "nine-slice",
+        "game_text": "Minecraft font rendered by the screen, title and control label localized",
+        "margins_ltrb": [
+          5,
+          5,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "U002",
+      "family_id": "F01",
+      "kind": "ui",
+      "name": "Botão de calibração (normal)",
+      "summary_pt": "Use ardósia com um chanfro claro acima e uma marca curta à esquerda. Reserve o centro para o texto do jogo.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/textures/gui/calibrate_normal.png",
+        "proposed": true,
+        "locator": "SurveyGaugeScreen · calibrate · normal at 100,68 logical GUI"
+      },
+      "reference_ids": [
+        "R005"
+      ],
+      "brief": {
+        "purpose": "Represent the calibration control state while the screen handles its own label.",
+        "form": "A dark slate button with the one-texel light upper bevel. The warm tick aligns to the gauge index.",
+        "orientation": "Frontal, same top-left origin and native bounds for all four states.",
+        "detail": "Use slate for the button body and copper for the small left index.",
+        "originality": "Carry the same narrow index notch as the gauge and keep the label area quiet.",
+        "defects": "Blank. State differences should survive both GUI scales without relying on hue.",
+        "restrictions": "No glyphs, labels or extra borders. Preserve the outer footprint, corners and hitbox.",
+        "acceptance": "At rest leave the centered label area quiet.",
+        "reference_use": {
+          "R005": "Use the one-pixel contrast at the top vs. the dark bottom in a 20px control."
+        }
+      },
+      "evidence": [
+        "Estado proposto. A posição, as margens e a área de texto são comuns ao controle."
+      ],
+      "raster": {
+        "layout": "gui",
+        "native": [
+          64,
+          20
+        ],
+        "density": {
+          "unit": "texels/gui-pixel",
+          "value": 1
+        },
+        "projection": "frontal widget",
+        "alpha": "binary",
+        "materials": [
+          "slate",
+          "copper"
+        ]
+      },
+      "ui": {
+        "screen": "SurveyGaugeScreen (proposed)",
+        "element": "calibrate",
+        "state": "normal",
+        "position": [
+          100,
+          68
+        ],
+        "scaling": "nine-slice",
+        "game_text": "Minecraft font rendered by the screen, title and control label localized",
+        "margins_ltrb": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "U003",
+      "family_id": "F01",
+      "kind": "ui",
+      "name": "Botão de calibração (hover)",
+      "summary_pt": "Aumente um passo no contraste das bordas superior e esquerda. Preserve a marca e as dimensões.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/textures/gui/calibrate_hover.png",
+        "proposed": true,
+        "locator": "SurveyGaugeScreen · calibrate · hover at 100,68 logical GUI"
+      },
+      "reference_ids": [
+        "R005"
+      ],
+      "brief": {
+        "purpose": "Represent the calibration control state while the screen handles its own label.",
+        "form": "Raise the contrast of the upper and left bevel by one palette step and retain the copper tick.",
+        "orientation": "Frontal, same top-left origin and native bounds for all four states.",
+        "detail": "Use slate for the button body and copper for the small left index.",
+        "originality": "Carry the same narrow index notch as the gauge and keep the label area quiet.",
+        "defects": "Blank. State differences should survive both GUI scales without relying on hue.",
+        "restrictions": "No glyphs, labels or extra borders. Preserve the outer footprint, corners and hitbox.",
+        "acceptance": "Hover must read on grayscale without filling the panel.",
+        "reference_use": {
+          "R005": "Use the one-pixel contrast at the top vs. the dark bottom in a 20px control."
+        }
+      },
+      "evidence": [
+        "Estado proposto. A posição, as margens e a área de texto são comuns ao controle."
+      ],
+      "raster": {
+        "layout": "gui",
+        "native": [
+          64,
+          20
+        ],
+        "density": {
+          "unit": "texels/gui-pixel",
+          "value": 1
+        },
+        "projection": "frontal widget",
+        "alpha": "binary",
+        "materials": [
+          "slate",
+          "copper"
+        ]
+      },
+      "ui": {
+        "screen": "SurveyGaugeScreen (proposed)",
+        "element": "calibrate",
+        "state": "hover",
+        "position": [
+          100,
+          68
+        ],
+        "scaling": "nine-slice",
+        "game_text": "Minecraft font rendered by the screen, title and control label localized",
+        "margins_ltrb": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "U004",
+      "family_id": "F01",
+      "kind": "ui",
+      "name": "Botão de calibração (pressed)",
+      "summary_pt": "Desloque o pequeno realce um pixel lógico dentro da borda para sugerir pressão.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/textures/gui/calibrate_pressed.png",
+        "proposed": true,
+        "locator": "SurveyGaugeScreen · calibrate · pressed at 100,68 logical GUI"
+      },
+      "reference_ids": [
+        "R005"
+      ],
+      "brief": {
+        "purpose": "Represent the calibration control state while the screen handles its own label.",
+        "form": "Break the light upper edge and shift its short highlight inside and down one GUI pixel.",
+        "orientation": "Frontal, same top-left origin and native bounds for all four states.",
+        "detail": "Use slate for the button body and copper for the small left index.",
+        "originality": "Carry the same narrow index notch as the gauge and keep the label area quiet.",
+        "defects": "Blank. State differences should survive both GUI scales without relying on hue.",
+        "restrictions": "No glyphs, labels or extra borders. Preserve the outer footprint, corners and hitbox.",
+        "acceptance": "Pressed reads as a depressed surface without moving the hitbox or game label.",
+        "reference_use": {
+          "R005": "Use the one-pixel contrast at the top vs. the dark bottom in a 20px control."
+        }
+      },
+      "evidence": [
+        "Estado proposto. A posição, as margens e a área de texto são comuns ao controle."
+      ],
+      "raster": {
+        "layout": "gui",
+        "native": [
+          64,
+          20
+        ],
+        "density": {
+          "unit": "texels/gui-pixel",
+          "value": 1
+        },
+        "projection": "frontal widget",
+        "alpha": "binary",
+        "materials": [
+          "slate",
+          "copper"
+        ]
+      },
+      "ui": {
+        "screen": "SurveyGaugeScreen (proposed)",
+        "element": "calibrate",
+        "state": "pressed",
+        "position": [
+          100,
+          68
+        ],
+        "scaling": "nine-slice",
+        "game_text": "Minecraft font rendered by the screen, title and control label localized",
+        "margins_ltrb": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "id": "U005",
+      "family_id": "F01",
+      "kind": "ui",
+      "name": "Botão de calibração (disabled)",
+      "summary_pt": "Aproxime os tons do chanfro e remova o brilho da marca. Preserve posição, contorno e área para o texto.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/art-pack/assets/mqdkdemo/textures/gui/calibrate_disabled.png",
+        "proposed": true,
+        "locator": "SurveyGaugeScreen · calibrate · disabled at 100,68 logical GUI"
+      },
+      "reference_ids": [
+        "R005"
+      ],
+      "brief": {
+        "purpose": "Represent the calibration control state while the screen handles its own label.",
+        "form": "Flatten the bevel to two close slate values and remove only the bright tick highlight.",
+        "orientation": "Frontal, same top-left origin and native bounds for all four states.",
+        "detail": "Use slate for the button body and copper for the small left index.",
+        "originality": "Carry the same narrow index notch as the gauge and keep the label area quiet.",
+        "defects": "Blank. State differences should survive both GUI scales without relying on hue.",
+        "restrictions": "No glyphs, labels or extra borders. Preserve the outer footprint, corners and hitbox.",
+        "acceptance": "Disabled reads with the same label and silhouette at 1×.",
+        "reference_use": {
+          "R005": "Use the one-pixel contrast at the top vs. the dark bottom in a 20px control."
+        }
+      },
+      "evidence": [
+        "Estado proposto. A posição, as margens e a área de texto são comuns ao controle."
+      ],
+      "raster": {
+        "layout": "gui",
+        "native": [
+          64,
+          20
+        ],
+        "density": {
+          "unit": "texels/gui-pixel",
+          "value": 1
+        },
+        "projection": "frontal widget",
+        "alpha": "binary",
+        "materials": [
+          "slate",
+          "copper"
+        ]
+      },
+      "ui": {
+        "screen": "SurveyGaugeScreen (proposed)",
+        "element": "calibrate",
+        "state": "disabled",
+        "position": [
+          100,
+          68
+        ],
+        "scaling": "nine-slice",
+        "game_text": "Minecraft font rendered by the screen, title and control label localized",
+        "margins_ltrb": [
+          3,
+          3,
+          3,
+          3
+        ]
+      }
+    }
+  ],
+  "references": [
+    {
+      "id": "R001",
+      "title": "Lingote de cobre",
+      "path": "assets/minecraft/textures/item/copper_ingot.png",
+      "native": [
+        16,
+        16
+      ],
+      "sha256": "ebccaba00d1623ef8acce3768e104bf54c8ee157d92ba7c969d7100830414875",
+      "section": "items-blocks",
+      "aspect": "material/luz",
+      "principle": "Keep bright copper on short edges and reserve darker values for the underside.",
+      "observation": "A face longa é quente e a borda clara se agrupa no encontro dos planos.",
+      "display_scale": 8,
+      "kind": "native",
+      "origin": "vanilla",
+      "source": "https://www.minecraft.net/en-us/eula",
+      "version": "1.21.1",
+      "license": "Minecraft EULA · asset proprietário",
+      "author": "Mojang Studios",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Âncora da instalação para inspeção local."
+      }
+    },
+    {
+      "id": "R002",
+      "title": "Pepita de ferro",
+      "path": "assets/minecraft/textures/item/iron_nugget.png",
+      "native": [
+        16,
+        16
+      ],
+      "sha256": "c9647153bb90c1ba20e2405707cc872d32284674a0086e19e8dc82fbccdfc775",
+      "section": "items-blocks",
+      "aspect": "escala/silhueta",
+      "principle": "Use stepped margins to maintain a compact recognizable object at 1×.",
+      "observation": "A massa é compacta e assimétrica, com área vazia ampla no slot.",
+      "display_scale": 8,
+      "kind": "native",
+      "origin": "vanilla",
+      "source": "https://www.minecraft.net/en-us/eula",
+      "version": "1.21.1",
+      "license": "Minecraft EULA · asset proprietário",
+      "author": "Mojang Studios",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Âncora da instalação para inspeção local."
+      }
+    },
+    {
+      "id": "R003",
+      "title": "Bloco de cobre",
+      "path": "assets/minecraft/textures/block/copper_block.png",
+      "native": [
+        16,
+        16
+      ],
+      "sha256": "e5587b25d698a33eaa84b4f9faca00115cf91ff01e0340004c604913a1b2b22c",
+      "section": "models-uv",
+      "aspect": "material",
+      "principle": "Use connected copper tone clusters and thin edge separation.",
+      "observation": "A superfície alterna pequenos grupos de valor e uma borda mais escura.",
+      "display_scale": 8,
+      "kind": "native",
+      "origin": "vanilla",
+      "source": "https://www.minecraft.net/en-us/eula",
+      "version": "1.21.1",
+      "license": "Minecraft EULA · asset proprietário",
+      "author": "Mojang Studios",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Âncora da instalação para inspeção local."
+      }
+    },
+    {
+      "id": "R004",
+      "title": "Textura da fornalha",
+      "path": "assets/minecraft/textures/gui/container/furnace.png",
+      "native": [
+        256,
+        256
+      ],
+      "sha256": "d700c1af4175a204e9e403c31dea2afdee575dac2bb23493f208b9f0bf3b2dc8",
+      "section": "ui",
+      "aspect": "slots e painel",
+      "principle": "Use a calm frame plus darker insets to make functional slots easy to find.",
+      "observation": "O atlas contém o painel e seus indicadores em regiões próprias. Os slots aparecem rebaixados.",
+      "display_scale": 2,
+      "kind": "native",
+      "origin": "vanilla",
+      "source": "https://www.minecraft.net/en-us/eula",
+      "version": "1.21.1",
+      "license": "Minecraft EULA · asset proprietário",
+      "author": "Mojang Studios",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Âncora da instalação para inspeção local."
+      }
+    },
+    {
+      "id": "R005",
+      "title": "Botão padrão",
+      "path": "assets/minecraft/textures/gui/sprites/widget/button.png",
+      "native": [
+        200,
+        20
+      ],
+      "sha256": "0a2e159360200a39e0c7e9c0db0e6aa034ba4e1f8d99698c004084b5ba6e94cb",
+      "section": "ui",
+      "aspect": "espessura/chanfro",
+      "principle": "Use a shallow one-pixel edge to signal depth and preserve a quiet caption area.",
+      "observation": "Há contraste entre arestas, desacoplado do texto que o jogo sobrepõe.",
+      "display_scale": 2,
+      "kind": "native",
+      "origin": "vanilla",
+      "source": "https://www.minecraft.net/en-us/eula",
+      "version": "1.21.1",
+      "license": "Minecraft EULA · asset proprietário",
+      "author": "Mojang Studios",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Âncora da instalação para inspeção local."
+      }
+    },
+    {
+      "id": "R006",
+      "title": "Ortográficas M001",
+      "kind": "appearance",
+      "origin": "file",
+      "path": ".mqdk-work/art-director-edition/evidence/e02/source/orthographic.png",
+      "source": "fixtures/art-pack/assets/mqdkdemo/models/item/survey_gauge.json",
+      "version": "r01",
+      "license": "Guia técnico original da demonstração MQDK",
+      "author": "MQDK",
+      "section": "models-uv",
+      "aspect": "geometria/orientação",
+      "principle": "Follow the shallow case proportions and match paint to the named faces.",
+      "observation": "As quatro projeções na mesma escala mostram a frente quadrada e a lateral rasa.",
+      "rights": {
+        "redistribute": true,
+        "upload": true,
+        "basis": "Diagrama original da fixture, preparado para handoff."
+      }
+    },
+    {
+      "id": "R007",
+      "title": "Oreganized",
+      "kind": "link",
+      "origin": "catalogue",
+      "catalogue_id": "oreganized",
+      "source": "https://modrinth.com/mod/oreganized/gallery",
+      "version": "Galeria sem versão de build declarada",
+      "license": "MIT declarada para o projeto. Galeria usada como link.",
+      "author": "Team Galena",
+      "section": "items-blocks",
+      "aspect": "material/função",
+      "principle": "Give each metallic component a distinct mechanical role and clear value group.",
+      "observation": "A ficha de curadoria registra massas minerais legíveis na encosta. Aplicar a distinção por função à ficha consumível e ao medidor.",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Link e análise, com mídia de terceiros fora do pacote."
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "I001",
+      "to": "I002",
+      "role": "dependency",
+      "detail": "Token is consumed by calibration. Repeat only the copper bevel, retain separate silhouette."
+    },
+    {
+      "from": "I002",
+      "to": "M001",
+      "role": "model",
+      "detail": "Held gauge has the square housing and shallow depth shown in the icon."
+    },
+    {
+      "from": "I002",
+      "to": "T001",
+      "role": "texture",
+      "detail": "The icon repeats the atlas front face recess and single indexed copper tick."
+    },
+    {
+      "from": "M001",
+      "to": "T001",
+      "role": "texture",
+      "detail": "One texture binding for six named faces, with original orthographic views in R006."
+    },
+    {
+      "from": "I002",
+      "to": "U001",
+      "role": "ui",
+      "detail": "Gauge inspection opens this panel. Carry the face notch into its input marker."
+    },
+    {
+      "from": "I002",
+      "to": "U002",
+      "role": "ui",
+      "detail": "The control calibrates the loaded gauge."
+    },
+    {
+      "from": "U002",
+      "to": "U001",
+      "role": "dependency",
+      "detail": "Panel places calibrate control at [100,68] GUI pixels."
+    },
+    {
+      "from": "U003",
+      "to": "U002",
+      "role": "state",
+      "detail": "Hover preserves shape and adds one contrasting top edge."
+    },
+    {
+      "from": "U004",
+      "to": "U002",
+      "role": "state",
+      "detail": "Pressed moves highlight down one GUI pixel inside the same bounds."
+    },
+    {
+      "from": "U005",
+      "to": "U002",
+      "role": "state",
+      "detail": "Disabled loses the bright rim, keeps the legible game label."
+    }
+  ],
+  "layouts": {
+    "icons": {
+      "canvas": [
+        2048,
+        2048
+      ],
+      "cell": [
+        256,
+        256
+      ],
+      "scale": 8,
+      "padding": 32,
+      "origin": [
+        0,
+        0
+      ],
+      "section": "items-blocks",
+      "objective": "Refine the existing token and paint its original companion instrument icon on a common 16×16 texel grid.",
+      "objective_pt": "Refine a ficha original e crie o ícone do medidor em slots nativos de 16×16."
+    },
+    "uv": {
+      "canvas": [
+        1024,
+        1024
+      ],
+      "cell": [
+        256,
+        128
+      ],
+      "scale": 8,
+      "padding": 16,
+      "origin": [
+        0,
+        0
+      ],
+      "section": "models-uv",
+      "objective": "Paint a single six-face copper and slate atlas with fixed UV islands.",
+      "objective_pt": "Pinte um atlas de seis faces de cobre e ardósia com ilhas UV fixas."
+    },
+    "gui": {
+      "canvas": [
+        1024,
+        1024
+      ],
+      "cell": [
+        256,
+        128
+      ],
+      "scale": 4,
+      "padding": 16,
+      "origin": [
+        0,
+        0
+      ],
+      "section": "ui",
+      "objective": "Paint discrete GUI sprites for the calibration panel and control states at the same GUI density.",
+      "objective_pt": "Pinte separadamente o painel e os estados do botão na mesma densidade de GUI."
+    }
+  }
+}
