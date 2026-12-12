@@ -1,42 +1,33 @@
-# MQDK Agent Skills
+# Minecraft Quality Development Kit
 
-Pacote de oito skills do Minecraft Quality Development Kit (MQDK), com direção artística Vanilla+ por padrão e perfil técnico Minecraft Java 1.21.1, NeoForge 21.1.x, Java 21 e Mojang Official Mappings.
+MQDK é um pacote de oito Agent Skills para desenvolver e revisar mods Minecraft. O perfil de implementação é Minecraft Java 1.21.1, NeoForge 21.1.x, Java 21, Mojang Official Mappings e Gradle Wrapper. A direção padrão é Vanilla+. Conceitos de design, arte e game feel servem a outros perfis.
 
-## Instalar
+## Comece pelo Codex
 
-Requer Python 3.11+. Clone este repositório e execute a partir da pasta clonada.
+Abra este repositório no Codex e invoque `$mc-quality-orchestrator` para uma entrega de ponta a ponta, ou selecione uma skill específica. Para aplicar o kit a outro repositório, veja [instalação, atualização e remoção](docs/install.md).
 
-No projeto atual:
+> Use $mc-quality-orchestrator para criar o item descrito neste projeto NeoForge 1.21.1. Preserve as versões, integre a receita ao survival e entregue o JAR com evidências.
 
-~~~powershell
-python scripts/skills.py install --project 'C:\Meus Mods\Demo' --dry-run
-python scripts/skills.py install --project 'C:\Meus Mods\Demo'
-~~~
+Acrescente **modo econômico** para uma mudança localizada ou **modo qualidade máxima** para um mod completo. Também pode descrever a ideia diretamente e deixar o Codex selecionar as skills pertinentes.
 
-Na conta de usuário do Codex:
+Busque a área ou o comando em [Índice do MQDK](docs/index.md). O [perfil NeoForge](.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/index.md) contém as âncoras da versão, e a [matriz](docs/research.md) registra o que já existe e as alternativas de ferramentas.
 
-~~~powershell
-python scripts/skills.py install --user --dry-run
-python scripts/skills.py install --user
-~~~
+Use [Ferramentas externas](docs/tools.md) para preparar e executar os fluxos opcionais de autoria, runtime e QA.
 
-Use o mesmo escopo em update e remove. O instalador verifica colisões e alterações locais, calcula hashes e não substitui skills externas.
+Para criação, reforma ou auditoria visual, invoque [`$mc-art-orchestrator`](.agents/skills/mc-art-orchestrator/SKILL.md). GPT/ChatGPT dirige e critica. Nano Banana 3 pinta o raster. O fluxo monta manifesto por ID, folhas, máscaras, prompts e pacote manual. Uma direção explícita do usuário prevalece sobre Vanilla+. [Demonstração reproduzível](fixtures/art-pack/README.md) · [Ficha de revisão em jogo](.agents/skills/mc-asset-craft/templates/revisao-vanilla.md)
 
-## Pacotes de arte
+## Verificação rápida no Windows
 
-GPT/ChatGPT dirige e critica a arte. Nano Banana 3 pinta o raster. O gerador reúne inventário versionado por ID, folhas alinhadas, máscaras, prompts, revisão localizada e ZIP para handoff manual. A prévia de API é local. [Demonstração reproduzível](fixtures/art-pack/README.md) · [Comandos e contratos](.agents/skills/mc-art-orchestrator/references/workflow.md)
+```powershell
+uv run --no-project --with-requirements requirements-test.txt python -m unittest discover -s tests -v
+uv run --no-project python evals/run.py
+uv run --no-project python evals/run.py discover --codex (Get-Command codex.exe).Source
+```
 
-## Skills incluídas
+Python 3.11+ é suficiente para instalação, avaliação e QA básico. As ferramentas de imagem requerem Pillow. O subprocesso de descoberta requer Codex CLI, as validações do Minecraft requerem JDK 21 e as integrações opcionais usam Node 22+. É possível usar Python em ambiente virtual no lugar de `uv`.
 
-- [mc-art-orchestrator](.agents/skills/mc-art-orchestrator/SKILL.md) — entrada para criação, reforma e auditoria de arte com briefing para Nano Banana 3.
-- mc-art-direction — direção artística e biblioteca curada por especialidade.
-- mc-asset-craft — preparação, integração e validação de assets, incluindo revisão em jogo.
-- mc-game-design — loops, progressão e balanceamento survival.
-- mc-game-feel — timing, responsividade e leitura audiovisual.
-- mc-knowledge-evolution — evoluir o kit a partir de evidências reproduzíveis.
-- mc-quality-assurance — QA de mods, ferramentas de compatibilidade e perfil NeoForge 1.21.1.
-- mc-quality-orchestrator — coordenar entregas de ponta a ponta usando as skills pertinentes.
+## Prova em Minecraft
 
-O pacote também inclui o fixture NeoForge 1.21.1 e o laboratório visual referenciados pelas skills de QA e arte. Não contém skills de terceiros, mods-piloto, benchmarks ou dados locais do ambiente.
+O [fixture independente](fixtures/neoforge-1.21.1/README.md) contém uma ficha de cobre original e GameTests que verificam registro, receita carregada, round-trip NBT e codec de rede. Os resultados e limites estão em [Verificação desta versão](docs/verification.md). As provas de cliente, multiplayer real, qualidade audiovisual e performance dependem dos cenários do mod em avaliação.
 
-As dependências opcionais variam por ferramenta. Verifique a documentação da skill antes de usar Blockbench, MCTest, Pillow ou integrações externas.
+O [benchmark Windows](evals/README.md) reproduz ensaios independentes com e sem skills, verifica os JARs e inclui um piloto de survival para calibrar as rubricas.

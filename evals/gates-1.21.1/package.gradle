@@ -1,0 +1,8 @@
+// Test-only artefact for a clean installation of the production NeoForge server.
+gradle.afterProject { project ->
+    if (project != project.rootProject || !project.plugins.hasPlugin('net.neoforged.moddev')) return
+    project.tasks.register('benchmarkGameTestJar', Jar) {
+        archiveClassifier = 'qa'
+        from project.sourceSets.gameTest.output
+    }
+}

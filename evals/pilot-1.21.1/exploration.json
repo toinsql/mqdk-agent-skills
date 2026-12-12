@@ -1,0 +1,28 @@
+{
+  "seed": 617,
+  "world": {"flat": true, "structures": true, "gamemode": "creative", "difficulty": "easy"},
+  "requireMods": ["mqdkbench", "mctest"],
+  "steps": [
+    {"id":"size","method":"window.resize","params":{"width":960,"height":540}},
+    {"id":"time","method":"command","params":{"command":"time set 1800"}},
+    {"id":"daylight","method":"command","params":{"command":"gamerule doDaylightCycle false"}},
+    {"id":"weather","method":"command","params":{"command":"weather clear 1000000"}},
+    {"id":"spawn-control","method":"command","params":{"command":"gamerule doMobSpawning false"}},
+    {"id":"stage-fall-control","method":"command","params":{"command":"gamerule fallDamage false"}},
+    {"id":"placed-structure","method":"command","params":{"command":"place structure mqdkbench:reed_ruin 0 -60 0","ticks":60},"expect":[{"path":"/output/0/text","includes":"mqdkbench:reed_ruin"}]},
+    {"id":"camera","method":"command","params":{"command":"execute positioned 4 80 15 run tp @s ~ ~ ~ 25 12"}},
+    {"id":"pad","method":"command","params":{"command":"fill -9 79 9 9 79 29 minecraft:grass_block"}},
+    {"id":"place-original","method":"command","params":{"command":"place template mqdkbench:reed_ruin -2 80 20"},"expect":[{"path":"/output/0/text","includes":"mqdkbench:reed_ruin"}]},
+    {"id":"return-camera","method":"command","params":{"command":"tp @s 4.5 80 15.5 25 12"}},
+    {"id":"walk-survival","method":"command","params":{"command":"gamemode survival"}},
+    {"id":"approach","method":"screenshot","delayMs":650},
+    {"id":"open-loot","method":"command","params":{"command":"tp @s 0.5 81 22.5 0 25"}},
+    {"id":"barrel","method":"useOn","params":{"x":0,"y":81,"z":24,"face":"north"},"delayMs":400},
+    {"id":"discovery","method":"screenshot","delayMs":600},
+    {"id":"loot-observed","method":"command","params":{"command":"data get block 0 81 24 Items"},"expect":[{"path":"/output/0/text","includes":"mqdkbench:reed_seeds"},{"path":"/output/0/text","includes":"minecraft:copper_ingot"}]},
+    {"id":"take-seeds","method":"quickMoveItem","params":{"item":"mqdkbench:reed_seeds","menu":"net.minecraft.world.inventory.ChestMenu","slots":27}},
+    {"id":"take-copper","method":"quickMoveItem","params":{"item":"minecraft:copper_ingot","menu":"net.minecraft.world.inventory.ChestMenu","slots":27}},
+    {"id":"exit-barrel","method":"closeScreen"},
+    {"id":"seeds","method":"command","params":{"command":"clear @s mqdkbench:reed_seeds 0"},"expect":[{"path":"/output/0/text","includes":"Found 3"}]}
+  ]
+}

@@ -14,6 +14,8 @@ node blockbench.mjs --app 'C:\tools\blockbench' --chromium 'C:\tools\chrome-head
 
 Use [este modelo de entrada](../templates/blockbench-block.json) para ensaiar a ida e volta. A exportação Java força 1.21.1 e recusa rotação em vários eixos por cubo. Confirme nomes das texturas no projeto e rode `validate_assets.py`. O argumento `--textures` resolve PNGs em `assets/<namespace>/textures/` de uma raiz local para a captura do editor. Confira render e iluminação no cliente. A rota acima cobre Java Block/Item e o formato editável. Para GeckoLib, AzureLib ou rig Java, use o tipo de projeto pertinente e os codecs suportados das skills de animação.
 
+Para um rig Bedrock Entity, importe geometria e clipe juntos com `--format bbmodel --animation CLIP`. Reabra o `.bbmodel` e exporte a geometria com `--format bedrock` e os clipes com `--format animation`. O adaptador usa os codecs do Blockbench. Confirme o asset exportado no cache do runtime e em um cenário de animação antes de aplicar o processo a uma entidade do produto.
+
 ## Effekseer
 
 Use o editor para curvas, emissão dirigida e composição quando o efeito se beneficia de um grafo autoral. Para fumaça, brilho ou trilha simples, experimente primeiro a implementação nativa. Para AAA Particles 2.0.0, o fluxo verificado usa [Effekseer 1.70e](https://github.com/effekseer/Effekseer/releases/tag/170e) e exporta o contêiner EFKE via `-cui -in fonte.efkproj -o saída.efkefc`. [Código do modo CLI](https://github.com/effekseer/Effekseer/blob/170e/Dev/Editor/Effekseer/Program.cs)

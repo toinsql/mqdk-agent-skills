@@ -1,4 +1,4 @@
-"""Check that a Vanilla+ review covers the actual shipped textures and has evidence."""
+"""Check that a visual review covers the actual shipped textures and has evidence."""
 
 import argparse
 import hashlib
@@ -33,6 +33,9 @@ def review(manifest, resources, anchors, cover=()):
     groups = payload.get("reviews")
     if payload.get("minecraft") != VERSION or not isinstance(groups, list) or not groups:
         raise ValueError(f"Expected minecraft {VERSION} and a nonempty reviews array")
+    direction = payload.get("direction", "Vanilla+")
+    if not explanation(direction):
+        raise ValueError("direction must describe the requested visual style")
     errors = []
     covered = set()
     screenshots = {}
@@ -100,7 +103,7 @@ def review(manifest, resources, anchors, cover=()):
             errors.append(f"coverage prefix resolved no PNGs: {prefix}")
         expected |= matches
     errors.extend(f"unreviewed texture: {path}" for path in sorted(expected - covered))
-    return {"groups": len(groups), "textures": len(covered), "evidence_files": sum(screenshots.values()),
+    return {"direction": direction, "groups": len(groups), "textures": len(covered), "evidence_files": sum(screenshots.values()),
             "errors": errors}
 
 

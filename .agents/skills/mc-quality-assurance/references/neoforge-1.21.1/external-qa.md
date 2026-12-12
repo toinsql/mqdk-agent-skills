@@ -11,6 +11,8 @@ O [client_lab.py](../../scripts/client_lab.py) verifica a tarefa Gradle, escolhe
 
 Use `world.reopen` para fechar e reabrir só o save criado pelo cenário. Valide antes e depois o mesmo campo do inventário ou da BlockEntity. Trate a resposta imediata de `useOn` como tentativa do cliente. Aguarde e confirme o menu, o estado no servidor ou o inventário. Use `quickMoveItem` quando o loot ocupar slots aleatórios e verifique a retirada depois da ação.
 
+Em um `snapshot` depois de uma ação assíncrona, use `expectWithinMs` com as asserções de tela ou widget. O runner repete apenas a leitura durante essa janela, que aceita até 10 s. Capture depois de confirmar o estado. Para ações de interface, use `clickWidget` com o ID observado no snapshot.
+
 ```powershell
 python client_lab.py 'C:\temp\fixture' --mods 'C:\temp\dev-mods' --scenario mctest-spark.json --out 'C:\temp\evidence'
 java --class-path 'C:\temp\dev-mods\spark-1.10.109-neoforge.jar' SparkSummary.java 'C:\temp\evidence\scenario\sessao.sparkprofile' 8

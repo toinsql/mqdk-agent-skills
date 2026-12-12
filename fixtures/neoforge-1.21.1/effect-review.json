@@ -1,0 +1,26 @@
+{
+  "seed": 617,
+  "requireMods": ["photon", "ldlib2", "aaa_particles", "mctest"],
+  "artifacts": [{"directory":"mqdk-external","suffix":".playback",
+    "files":["orbit.playback","orbit-long.playback","press_short.playback","press_long.playback"]}],
+  "steps": [
+    {"id":"window","method":"window.resize","params":{"width":960,"height":540}},
+    {"id":"floor","method":"command","params":{"command":"fill -3 79 -3 3 79 7 minecraft:polished_deepslate"}},
+    {"id":"limit-spawn","method":"command","params":{"command":"gamerule spawnChunkRadius 0"}},
+    {"id":"time","method":"command","params":{"command":"time set 1800"}},
+    {"id":"sun","method":"command","params":{"command":"gamerule doDaylightCycle false"}},
+    {"id":"camera","method":"command","params":{"command":"tp @s 0.5 80 0.7 0 8"}},
+    {"id":"baseline","method":"screenshot"},
+    {"id":"photon-short","method":"command","params":{"command":"setblock 0 80 4 minecraft:redstone_block"}},
+    {"id":"photon-short-peak","method":"screenshot"},
+    {"id":"photon-short-end","method":"screenshot","delayMs":1500},
+    {"id":"photon-long","method":"command","params":{"command":"setblock 0 80 4 minecraft:lapis_block"}},
+    {"id":"photon-long-peak","method":"screenshot"},
+    {"id":"photon-long-late","method":"screenshot","delayMs":450},
+    {"id":"aaa-short","method":"command","params":{"command":"setblock 0 80 4 minecraft:gold_block"},"delayMs":1400},
+    {"id":"aaa-short-peak","method":"screenshot"},
+    {"id":"aaa-long","method":"command","params":{"command":"setblock 0 80 4 minecraft:iron_block"},"delayMs":1200},
+    {"id":"aaa-long-peak","method":"screenshot"},
+    {"id":"recovered","method":"screenshot","delayMs":1500}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "seed": 617,
+  "requireMods": ["geckolib","player_animation_library","mctest"],
+  "artifacts": [{"directory":"mqdk-external","suffix":".playback","files":["brace.playback"]}],
+  "steps": [
+    {"id":"window","method":"window.resize","params":{"width":960,"height":540}},
+    {"id":"limit-spawn","method":"command","params":{"command":"gamerule spawnChunkRadius 0"}},
+    {"id":"floor","method":"command","params":{"command":"fill -5 79 -4 5 79 8 minecraft:smooth_stone"}},
+    {"id":"view","method":"command","params":{"command":"tp @s 0.5 80 1 0 0"}},
+    {"id":"equip","method":"command","params":{"command":"item replace entity @s hotbar.0 with mqdkexternal:orbit_gauge"}},
+    {"id":"select","method":"selectSlot","params":{"slot":0}},
+    {"id":"idle","method":"screenshot"},
+    {"id":"use","method":"useItem","params":{"hand":"main"},"expect":[{"path":"/result","equals":"SUCCESS"}]},
+    {"id":"geo-mid","method":"screenshot","delayMs":150},
+    {"id":"geo-return","method":"screenshot","delayMs":1100},
+    {"id":"brace","method":"command","params":{"command":"setblock 0 80 4 minecraft:emerald_block"}},
+    {"id":"brace-first","method":"screenshot","delayMs":170},
+    {"id":"cancel","method":"command","params":{"command":"setblock 0 80 4 minecraft:coal_block"}},
+    {"id":"brace-cancelled","method":"screenshot"},
+    {"id":"external-view","method":"key","params":{"key":"f5"}},
+    {"id":"repeat-brace","method":"command","params":{"command":"setblock 0 80 4 minecraft:emerald_block"}},
+    {"id":"brace-third","method":"screenshot","delayMs":170},
+    {"id":"third-idle","method":"screenshot","delayMs":1400},
+    {"id":"front-view","method":"key","params":{"key":"f5"}},
+    {"id":"reset-view","method":"key","params":{"key":"f5"}},
+    {"id":"inventory","method":"keybind","params":{"name":"key.inventory"}},
+    {"id":"gauge-inventory","method":"screenshot","delayMs":200},
+    {"id":"close","method":"closeScreen"},
+    {"id":"drop","method":"command","params":{"command":"summon item 0.5 80.75 3.5 {Item:{id:\"mqdkexternal:orbit_gauge\",count:1},PickupDelay:32767s,NoGravity:1b}"}},
+    {"id":"drop-look","method":"look","params":{"pitch":17,"yaw":0},"delayMs":250},
+    {"id":"gauge-drop","method":"screenshot"}
+  ]
+}
