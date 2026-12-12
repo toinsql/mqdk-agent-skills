@@ -1,5 +1,7 @@
 # Pixel art Vanilla+ na grade nativa
 
+Use os critérios abaixo para orientar o Nano Banana 3 e criticar suas imagens. Leia as instruções de desenho como requisitos do briefing por ID. GPT/ChatGPT especifica as correções na grade. Comparação, recorte e ampliação ficam no pipeline determinístico. [Fluxo de arte](../../mc-art-orchestrator/SKILL.md)
+
 Comece com dois assets vanilla 1.21.1 de mesma função. Abra os PNGs do JAR local. Um lingote de ferro informa como os três planos aparecem no inventário. Cobre e ouro informam o intervalo de cor e brilho entre metais. Um bloco de ferro ou de cobre informa como a superfície se repete. Leia textura e modelo juntos quando o ângulo vier do modelo.
 
 ## Silhueta sem cor
@@ -13,13 +15,13 @@ No Minecraft 1.21.1, ferro, cobre, ouro e netherita ocupam os mesmos 135 texels 
 
 Nas pepitas da mesma versão, a de ferro é mais larga que alta e a de ouro é mais alta que larga. Ambas usam bem menos do slot que um lingote. Para uma nova pepita, preserve a escala reduzida e escolha a inclinação mais coerente com o fragmento.
 
-## Desenho
+## Requisitos de desenho no briefing
 
 1. Transfira a silhueta aprovada para o sprite editável com as massas de cinza de cada face. Faça um primeiro passe em cinza. Se o item parecer plano, separe a luz dos planos e a oclusão dos encontros antes de refinar a paleta.
 2. Coloque uma massa de valor por plano. Use a maior área de luz dentro da face iluminada e concentre a cor mais clara no encontro de duas faces ou no ponto que comunica a função. A sombra de contato fica nas arestas oclusas. Nos materiais difusos, deixe os realces mais largos e menos intensos.
 3. Use grupos de dois ou mais texels para formar luz, relevo e desgaste. Desenhe degraus que acompanham a aresta e mude o passo quando a superfície muda. Reveja qualquer pixel isolado em zoom. Reserve os isolados para detalhes que leem a 1×, como uma ponta brilhante ou um olho. Compare a distribuição de pontos na própria família vanilla.
 4. Use uma rampa por material com sombra, meio-tom, luz e transições onde a geometria pedir. Mude o matiz com intenção. Para bronze quente, compare sombras castanhas e violáceas com luz de mel. Distribua os tons em áreas de tamanhos variados. Compare a rampa e a ocupação das cores com as da família vanilla. Conte cores para investigar valores comprimidos, chapas de cor ou ruído. Avalie na imagem o que cada cor faz. Em blocos, teste mosaico 3×3 e os encontros das juntas. Em animação, leve a variação ao componente móvel ou luminoso.
-5. Um conceito de imagem pode ajudar a escolher material e silhueta. Redesenhe na resolução nativa as bordas, planos, grupos de texels e área transparente. Exporte PNG diretamente da grade editável. Conserve a fonte em formato próprio do editor ou em um mapa de texels versionado.
+5. Compare conceitos pela leitura e pelo material. Se o retorno falhar, peça ao Nano Banana 3 uma correção localizada nas bordas, planos, grupos de texels ou área transparente. Conserve o PNG original e a revisão derivada com o manifesto.
 
 | Se a revisão mostrar | Corrija na fonte |
 | --- | --- |

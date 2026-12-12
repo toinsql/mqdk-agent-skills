@@ -3,9 +3,11 @@
 
 Use Python 3.11+ com Pillow. Os comandos abaixo partem da pasta da skill. `uv run --no-project --with pillow python` pode substituir `python` para uma execução isolada quando Pillow não estiver disponível.
 
+Use estas operações em insumos existentes ou aprovados e registre fonte, transformação e hash. Para nova pintura ou alteração visual, abra [mc-art-orchestrator](../../mc-art-orchestrator/SKILL.md) e envie a especificação ao Nano Banana 3.
+
 | Peça | Operação repetível | Prova visual |
 | --- | --- | --- |
-| Item e ícone | `python scripts/asset_tool.py crop arte.png --rect 4 4 16 16 --output item.png`. Remova pixels isolados e use `model item demo:item/semente` para modelo gerado. | Inventário, mão e item no chão, a 1× antes de ampliar. |
+| Item e ícone | `python scripts/asset_tool.py crop arte.png --rect 4 4 16 16 --output item.png`. Para modelo gerado, use `model item demo:item/semente`. Se houver pixels isolados indevidos, peça uma correção ao artista. | Inventário, mão e item no chão, a 1× antes de ampliar. |
 | Bloco e família | `palette pedra.png --replace "#626971=#6c7461" --output limo.png`. Pode repetir `--replace`. Use `model block demo:block/pedra` para cubo uniforme e [blockstate](../templates/blockstate.json) para bloco sem propriedades. | Teste mosaico 3×3, arestas, luz e continuidade entre blocos. |
 | Java entidade nativa | Use formato Modded Entity no Blockbench ou derive `LayerDefinition` de cubo e pivôs efetivamente usados. Use um `ResourceLocation` da família para a textura. | Pivôs, UV, alturas, caixa de colisão e silhuetas em pose e movimento. |
 | Entidade GeckoLib 4 | `gecko-geometry demo:guard --output guard.geo.json` gera um cubo com UV em caixa. Abra o formato GeckoLib correspondente no Blockbench para rig, geometria e animação. Configure os localizadores no runtime validado. | Importe na versão fixada e verifique transformações e keyframes. |

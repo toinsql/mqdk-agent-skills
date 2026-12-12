@@ -1,0 +1,64 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+group = 'dev.mqdk.benchmark'
+version = '1.0.0'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories { mavenCentral() }
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') { useJUnitPlatform() }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+def generated = file('src/generated/resources')
+sourceSets.main.resources.srcDir(generated)
+sourceSets.main.resources.exclude('.cache/**')
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = '21.1.268'
+    addModdingDependenciesTo sourceSets.gameTest
+    mods {
+        mqdkbench { sourceSet sourceSets.main }
+        mqdkbench_tests { sourceSet sourceSets.gameTest }
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = file(providers.gradleProperty('gameDir').getOrElse('run/client'))
+            loadedMods = [mods.mqdkbench]
+            systemProperty 'mctest.port', providers.gradleProperty('mctestPort').getOrElse('25599')
+        }
+        server {
+            server()
+            gameDirectory = file(providers.gradleProperty('gameDir').getOrElse('run/server'))
+            loadedMods = [mods.mqdkbench]
+            programArgument '--nogui'
+        }
+        data {
+            data()
+            gameDirectory = file('run/datagen')
+            loadedMods = [mods.mqdkbench]
+            programArguments.addAll '--mod', 'mqdkbench', '--all', '--output', generated.absolutePath,
+                '--existing', file('src/main/resources').absolutePath
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gameTest
+            gameDirectory = file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'mqdkbench_tests'
+        }
+    }
+}

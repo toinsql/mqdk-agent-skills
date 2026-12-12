@@ -145,15 +145,24 @@ async function previewTextures(cdp, resources) {
   return { loaded: Object.keys(loaded).length, missing };
 }
 
-function convert(model, sourceType, target) {
+function convert(model, sourceType, target, animation) {
   const codecs = window.Codecs;
   const input = { name: 'mqdk-model', path: '', content: model };
+  const bedrock = Object.hasOwn(model, 'minecraft:geometry');
   if (sourceType === '.bbmodel') {
     codecs.project.load(model, input);
+  } else if (bedrock) {
+    codecs.bedrock.load(model, input);
   } else {
     codecs.java_block.load(model, input);
   }
   const detected = window.Format.id;
+  const animationCodec = window.AnimationCodec.codecs.bedrock;
+  const isRig = detected === 'bedrock';
+  if ((target === 'bedrock' || target === 'animation' || animation) && !isRig) {
+    throw new Error('A Blockbench Bedrock Entity rig is required');
+  }
+  if (animation) animationCodec.loadFile({ json: animation, path: '' });
   if (target === 'java') {
     if (detected !== 'java_block') throw new Error('A Java Block/Item project is required');
     window.Project.java_block_version = '1.21.1';
@@ -161,29 +170,38 @@ function convert(model, sourceType, target) {
     if (incompatible) throw new Error('Multiple rotation axes cannot be exported to Minecraft 1.21.1');
   }
   // Serialize JSON as an object only after the upstream codec has built it.
-  const codec = target === 'java' ? codecs.java_block : codecs.project;
-  const data = codec.compile({ raw: true });
+  let data;
+  if (target === 'animation') {
+    const clips = window.Animation.all;
+    if (!clips.length) throw new Error('The rig has no animations to export');
+    data = animationCodec.compileFile(clips);
+  } else {
+    const codec = { java: codecs.java_block, bedrock: codecs.bedrock, bbmodel: codecs.project }[target];
+    data = codec.compile({ raw: true });
+  }
   return { data: typeof data === 'string' ? data : JSON.stringify(data, null, 2),
-    format: detected, cubes: window.Cube.all.length, applicationVersion: window.Blockbench.version };
+    format: detected, cubes: window.Cube.all.length, clips: window.Animation.all.length,
+    applicationVersion: window.Blockbench.version };
 }
 
 async function main() {
   const { values } = parseArgs({ options: {
     app: { type: 'string' }, chromium: { type: 'string' }, input: { type: 'string' },
     output: { type: 'string' }, format: { type: 'string', default: 'java' },
-    screenshot: { type: 'string' }, textures: { type: 'string' }
+    screenshot: { type: 'string' }, textures: { type: 'string' }, animation: { type: 'string' }
   }});
   if (!values.app || !values.chromium || !values.input || !values.output
-    || !['java', 'bbmodel'].includes(values.format)) {
-    throw new Error('Use --app BLOCKBENCH_CHECKOUT --chromium EXECUTABLE --input FILE --output FILE [--format java|bbmodel] [--screenshot PNG --textures RESOURCE_ROOT]');
+    || !['java', 'bbmodel', 'bedrock', 'animation'].includes(values.format)) {
+    throw new Error('Use --app BLOCKBENCH_CHECKOUT --chromium EXECUTABLE --input FILE --output FILE [--format java|bbmodel|bedrock|animation] [--animation FILE] [--screenshot PNG --textures RESOURCE_ROOT]');
   }
   const app = await realpath(values.app);
   const metadata = JSON.parse(await readFile(join(app, 'package.json'), 'utf8'));
   if (metadata.name !== 'Blockbench' || metadata.version !== '5.2.4') throw new Error('Expected Blockbench 5.2.4');
   await stat(join(app, 'dist', 'bundle.js'));
   const source = extname(values.input).toLowerCase();
-  if (!['.json', '.bbmodel'].includes(source)) throw new Error('Input needs Java Block/Item JSON or BBModel');
+  if (!['.json', '.bbmodel'].includes(source)) throw new Error('Input needs Java/Bedrock model JSON or BBModel');
   const model = JSON.parse(await readFile(values.input, 'utf8'));
+  const animation = values.animation ? JSON.parse(await readFile(values.animation, 'utf8')) : null;
   const profile = await mkdtemp(join(tmpdir(), 'mqdk-bb-'));
   let active;
   const server = await serve(app);
@@ -192,9 +210,9 @@ async function main() {
     active = await browserSession(url, profile, await realpath(values.chromium));
     const cdp = commands(active.socket);
     await until('Blockbench codecs did not initialize',
-      () => evaluate(cdp, 'Boolean(window.Codecs?.java_block && window.Codecs?.project && window.Blockbench?.version)'), 45000);
+      () => evaluate(cdp, 'Boolean(window.Codecs?.java_block && window.Codecs?.project && window.Codecs?.bedrock && window.AnimationCodec?.codecs?.bedrock && window.Blockbench?.version)'), 45000);
     const result = await evaluate(cdp, '(' + convert.toString() + ')('
-      + [model, source, values.format].map(item => JSON.stringify(item)).join(',') + ')');
+      + [model, source, values.format, animation].map(item => JSON.stringify(item)).join(',') + ')');
     const output = resolve(values.output);
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result.data.trimEnd() + '\n', { flag: 'wx' });

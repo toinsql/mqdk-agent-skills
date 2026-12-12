@@ -1,0 +1,10 @@
+{
+  "seed": 617,
+  "world": {"flat": false, "structures": true, "gamemode": "survival", "difficulty": "peaceful"},
+  "requireMods": ["mqdkbench", "mctest"],
+  "steps": [
+    {"id":"size","method":"window.resize","params":{"width":960,"height":540}},
+    {"id":"natural-ruin","method":"command","params":{"command":"locate structure mqdkbench:reed_ruin","ticks":160},
+     "expect":[{"path":"/output/0/text","includes":"mqdkbench:reed_ruin"}]}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "seed": 617,
+  "requireMods": ["mqdkbench", "mctest"],
+  "steps": [
+    {"id":"size","method":"window.resize","params":{"width":960,"height":540}},
+    {"id":"time","method":"command","params":{"command":"time set 1800"}},
+    {"id":"day","method":"command","params":{"command":"gamerule doDaylightCycle false"}},
+    {"id":"weather","method":"command","params":{"command":"weather clear 1000000"}},
+    {"id":"place-pad","method":"command","params":{"command":"fill -6 79 -6 6 79 8 minecraft:grass_block"}},
+    {"id":"camera","method":"command","params":{"command":"tp @s 0.5 80 0.5 0 10"}},
+    {"id":"survival","method":"command","params":{"command":"gamemode survival"}},
+    {"id":"left","method":"command","params":{"command":"item replace entity @s hotbar.0 with minecraft:compass"}},
+    {"id":"center","method":"command","params":{"command":"item replace entity @s hotbar.1 with mqdkbench:waymark"}},
+    {"id":"right","method":"command","params":{"command":"item replace entity @s hotbar.2 with minecraft:clock"}},
+    {"id":"select","method":"selectSlot","params":{"slot":1}},
+    {"id":"held","method":"screenshot","delayMs":350},
+    {"id":"stamp","method":"useItem","params":{"hand":"main"}},
+    {"id":"stamps-on-server","method":"command","params":{"command":"data get entity @s SelectedItem.components"},"expect":[{"path":"/output/0/text","includes":"\"mqdkbench:stamps\": 1"}]},
+    {"id":"inventory","method":"keybind","params":{"name":"key.inventory"}},
+    {"id":"slots","method":"screenshot","delayMs":350},
+    {"id":"close","method":"closeScreen"},
+    {"id":"save","method":"world.reopen"},
+    {"id":"saved-stamps","method":"command","params":{"command":"data get entity @s SelectedItem.components"},"expect":[{"path":"/output/0/text","includes":"\"mqdkbench:stamps\": 1"}]},
+    {"id":"drop","method":"command","params":{"command":"summon minecraft:item 0.5 80.2 3.4 {NoGravity:1b,PickupDelay:32767s,Item:{id:\"mqdkbench:waymark\",count:1}}"}},
+    {"id":"dropped","method":"screenshot","delayMs":350}
+  ]
+}
