@@ -1,98 +1,151 @@
-# Linha de base e progresso da atualização criativa
+# Baseline e progresso da Art Director Edition
 
-## Baseline
+## Baseline e reprodução
 
-- **Commit de baseline** `0908dca0be3b9f34da365e57d68bc7aa1d635df7`, na tag local `v0.2.0`. A árvore Git é `d1105d8ea7679e3ef04e7f9aa069122bebc8aaea`.
-- **Baseline de trabalho** `.mqdk-work/creative-quality-upgrade/baseline/source/`, com os bytes de 227 arquivos selecionados da auditoria anterior e dos complementos já registrados. Antes da preparação, havia 37 caminhos rastreados modificados, 125 arquivos não rastreados e nenhum arquivo no índice. O snapshot inclui as capacidades locais relevantes a partir das quais as próximas etapas trabalharão. O SHA-256 de `.mqdk-work/creative-quality-upgrade/baseline/manifest.json` é `a2b2e39f2e1149f2e18c6a30c949c4772bf7e291cdbe81c85b80264a1d8e8d16`.
-- **Referência histórica** `.mqdk-work/creative-upgrade/baseline/` contém os 214 arquivos congelados no primeiro ensaio. Seu manifesto está em `.mqdk-work/creative-upgrade/baseline.json`. Use essa referência ao interpretar os resultados daquele ensaio. Use o baseline de trabalho acima para mudanças futuras. Os dois partem do mesmo commit Git.
+| Referência | Identificador e alcance |
+| --- | --- |
+| Git imediatamente anterior à Art Director Edition | Commit `d4edf01f0f6e8ea382a1d37444b600ac52b1e51b`, árvore `4afbd83ba27dd15762a5ae9b06f2cc45184fbc2b`. Contém a preparação criativa anterior e seus dois documentos completos. |
+| Base técnica publicada | Commit `0908dca0be3b9f34da365e57d68bc7aa1d635df7`, tag local `v0.2.0`, árvore `d1105d8ea7679e3ef04e7f9aa069122bebc8aaea`. |
+| Cópia local de trabalho | `.mqdk-work/creative-quality-upgrade/baseline/source/`, com 227 arquivos selecionados, incluindo capacidades locais ainda fora do Git. SHA-256 de `.mqdk-work/creative-quality-upgrade/baseline/manifest.json` igual a `a2b2e39f2e1149f2e18c6a30c949c4772bf7e291cdbe81c85b80264a1d8e8d16`. |
+| Calibração histórica | `.mqdk-work/creative-upgrade/baseline/`, com 214 arquivos congelados. SHA-256 de `.mqdk-work/creative-upgrade/baseline.json` igual a `c717104dbbea76a4ed6699c4531995d4aafbfac6af17b72de152f3a34b704688`. Use essa cópia para interpretar aquela comparação. |
 
-Para reproduzir a base Git, confira `git show --no-patch 0908dca0be3b9f34da365e57d68bc7aa1d635df7` e extraia `git archive` desse SHA em uma pasta nova. Para reproduzir o baseline de trabalho, confira o manifesto e copie `baseline/source/` para outro diretório vazio. Copie somente os caminhos do manifesto e mantenha o original congelado. Os bytes locais dependem da cópia do snapshot. Um checkout limpo do SHA reproduz a base Git. Em outro host, transfira a cópia aprovada e o manifesto por armazenamento privado, ou registre a prova como indisponível.
+Antes desta preparação, o índice estava vazio e havia 37 caminhos rastreados modificados e 125 arquivos não rastreados. Os 227 arquivos selecionados foram conferidos byte a byte com a árvore de trabalho antes da edição. O snapshot é um inventário selecionado de insumos técnicos. O manifesto não captura toda a árvore de trabalho, instalações globais, caches, credenciais, ferramentas externas ou estado de execução.
 
-Na raiz do repositório, este comando verifica o SHA-256 de todos os arquivos e a ausência de caminhos extras no snapshot de trabalho:
+Para reproduzir a referência Git, extraia `git archive d4edf01f0f6e8ea382a1d37444b600ac52b1e51b` em uma pasta nova. Para reproduzir a referência de trabalho selecionada, valide o manifesto, copie `baseline/source/` para outra pasta vazia e acrescente os dois documentos anteriores extraídos do mesmo commit Git. Em outro host, transfira o snapshot somente por armazenamento privado autorizado. Sem o snapshot, registre o insumo local como indisponível e identifique a variante Git usada. Confira o perfil, os pins e o ambiente de cada prova. Preserve os arquivos originais e faça as execuções em uma cópia descartável.
+
+Na raiz do repositório, verifique o manifesto e cada caminho antes de usar o snapshot.
 
 ```powershell
 @'
-import hashlib, json
+import hashlib
+import json
 from pathlib import Path
+
 base = Path(".mqdk-work/creative-quality-upgrade/baseline")
 raw = (base / "manifest.json").read_bytes()
 if hashlib.sha256(raw).hexdigest() != "a2b2e39f2e1149f2e18c6a30c949c4772bf7e291cdbe81c85b80264a1d8e8d16":
-    raise SystemExit("O manifesto difere do baseline registrado")
+    raise SystemExit("Hash do manifesto divergente")
 manifest = json.loads(raw)
 source = base / "source"
 expected = manifest["files"]
-found = {p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file()}
-bad = [name for name in sorted(found & set(expected))
-       if hashlib.sha256((source / name).read_bytes()).hexdigest() != expected[name]]
-missing = sorted(set(expected) - found)
-extra = sorted(found - set(expected))
-if bad or missing or extra:
-    raise SystemExit({"alterados": bad, "ausentes": missing, "extras": extra})
+found = {file.relative_to(source).as_posix() for file in source.rglob("*") if file.is_file()}
+different = [name for name in sorted(found & set(expected))
+             if hashlib.sha256((source / name).read_bytes()).hexdigest() != expected[name]]
+if different or found != set(expected) or len(found) != 227:
+    raise SystemExit({"alterados": different, "ausentes": sorted(set(expected) - found),
+                      "extras": sorted(found - set(expected))})
 print(manifest["commit"], len(found), "arquivos conferidos")
 '@ | uv run --no-project python -B -
 ```
 
-## Estado inicial
+## Estado inicial e histórico
 
-As sete skills se dividem entre orquestração, design, game feel, direção artística, produção de assets, QA e evolução baseada em evidências. O baseline local inclui o instalador, scripts e validadores, templates, o perfil NeoForge 1.21.1, a biblioteca artística pesquisável, o fixture de runtime, o laboratório visual, o piloto Vale do Junco e o harness de benchmark. O perfil executado nos fixtures usa NeoForge `21.1.268`. As 13 skills Jahrome instaladas na auditoria correspondiam à revisão `22fce5ac4bb0fd5b4bbe653848350558f7e6349a` após normalizar fins de linha. As skills locais de animação e VFX são complementos opcionais.
+Há sete skills canônicas, instalador, validadores, templates, biblioteca pesquisável, laboratório visual, fixture NeoForge e harness. O perfil exercitado usa NeoForge `21.1.268`. As 13 skills Jahrome instaladas no ambiente auditado correspondiam a `22fce5ac4bb0fd5b4bbe653848350558f7e6349a` após normalização de fins de linha. Os complementos instalados de animação e VFX continuam opcionais. A biblioteca auditada tem 184 identidades e 52 visualmente observadas. Preserve seus índices, fontes e provas. [Índice](index.md) · [Verificação de arte](art-verification.md)
 
-O estado de cada etapa abaixo distingue capacidade herdada de trabalho futuro. **Esta preparação entrega os documentos, o snapshot e a estrutura de evidências. As sete etapas permanecem com seus critérios de fechamento a comprovar.** As provas herdadas resumidas aqui foram executadas antes desta preparação e devem ser repetidas onde houver mudança de insumo ou comportamento. [Fontes da auditoria](index.md) · [Evidências externas](external-verification.md) · [Fixtures criativos](creative-upgrade.md)
+Use a documentação histórica para revalidar somente as capacidades afetadas. As execuções já registradas incluem 44 testes de ferramentas, 8 casos de roteamento, 3 GameTests de base e 4 do piloto, a distribuição em pasta local, e provas em cliente de prensa, efeitos e rig. A produção parou no gate de EULA. O benchmark de calibração obteve 3/3 GameTests em B, C e D com maior custo de entrada em D. A rota econômica posterior aguarda nova medição. O comparativo A/B/C anterior continua documentado com seu alcance original. A rodada principal B/C/D e a demonstração de ganho criativo desta edição aguardam tarefas inéditas. [Histórico criativo](creative-upgrade.md) · [Provas externas](external-verification.md) · [Benchmark anterior](benchmark-1.21.1.md) · [Harness](../evals/README.md)
 
-## Etapa 1 — Game design e game feel
+O conteúdo integral dos planos anteriores permanece acessível via `git show d4edf01f0f6e8ea382a1d37444b600ac52b1e51b:docs/UPGRADE_PROGRESS.md` e `git show d4edf01f0f6e8ea382a1d37444b600ac52b1e51b:docs/CREATIVE_QUALITY_UPGRADE.md`. O mapeamento das etapas antigas é 1 → 1, 2 → 5, 3 → 4, 4 → 2 e 3, 5 → 6, 6 → 7 e 7 → 8. Os marcos 4 e 5 também consomem os novos contratos de raster.
 
-- **Estado e capacidade.** Parcial no baseline local. Vale do Junco já permite comparar destinos da polpa, e a prensa exercita rejeição, acionamento por teclado, repetição e reabertura. Faltam uma comparação controlada das propostas e evidência de descoberta sem instrução.
-- **Dependências e arquivos.** Comece pelo [template de cenário](../.agents/skills/mc-game-design/templates/cenario.md), a [skill de game feel](../.agents/skills/mc-game-feel/SKILL.md) e `evals/pilot-1.21.1/`. Entregue a decisão de design e a linha do tempo para as etapas 2, 3 e 5.
-- **Conclusão.** Compare até duas alternativas da mesma mecânica sob recursos iniciais equivalentes e com uma referência vanilla. Observe o primeiro ciclo, a repetição e a rejeição. Registre custo, resultado e marcos de input, aceitação no servidor e feedback. Use JUnit para regra pura, GameTest para consequência e captura no cliente para leitura temporal.
-- **Risco e limite.** Opção dominante, pistas dadas pelo cenário e efeitos antes da confirmação. Uma mecânica e até dois passes. Uma revisão editorial descreve legibilidade observada. Uma alegação sobre diversão ou descoberta espontânea exige jogadores.
+**Registro da edição.** A preparação está documentada. Os oito marcos permanecem pendentes no escopo da Art Director Edition. As fichas indicam o que já existe e o que merece revalidação em caso de impacto. Os limites abaixo são sugestões para a primeira prova. Para economizar tokens, carregue uma ficha e uma referência por decisão. Expanda o contexto somente se falhar um gate. Fixe o mesmo orçamento de tokens por braço quando o provedor oferecer esse controle e registre o consumo de entrada e saída. Qualquer chamada paga ou transmissão via adaptador exige autorização explícita e teto de gasto. Registre tokens medidos pelo provedor, imagens e número de intervenções. Preserve a indicação de indisponibilidade quando faltar telemetria.
 
-## Etapa 2 — VFX
+## Marco 1 — Game design e game feel
 
-- **Estado e capacidade.** Parcial. O fixture já serializa e toca duas variantes Photon com LDLib2 e duas Effekseer 1.70e com AAA Particles. O piloto usa partículas nativas. Faltam interrupção, oclusão e desempenho sob carga comparável.
-- **Dependências e arquivos.** Use a batida da etapa 1, uma âncora provisória até a etapa 3 e a revisão artística da etapa 4 quando houver textura. Consulte [runtime externo](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/external-runtime.md), `fixtures/neoforge-1.21.1/effect-review.json`, `author_effekseer.py` no fixture e a sonda `ExternalToolProbes.java`.
-- **Conclusão.** Compare uma referência nativa e um efeito composto por backend selecionado, com dois valores observáveis por rota. Preserve fonte editável e prove reexportação, playback, rejeição, limpeza, vista próxima e típica. Compare efeito desligado e ligado sob a mesma carga. Registre frametime e GPU quando houver instrumentação.
-- **Risco e limite.** Dupla emissão, resíduo após reload, dependência física de cliente no servidor, driver e formatos incompatíveis. Preserve os pins verificados. Limite de um gatilho e até dois refinamentos por rota.
+- **Estado e revalidação.** Parcial no baseline. Cenários do piloto exercitam destinos de um recurso, rejeição, teclado, repetição e reabertura. Reuse o cenário da prensa. Falta comparação controlada das propostas e evidência de descoberta sem instrução.
+- **Arquivos e dependências.** Comece pelo [template de cenário](../.agents/skills/mc-game-design/templates/cenario.md), pela [skill de game feel](../.agents/skills/mc-game-feel/SKILL.md) e pelos [cenários do piloto](../evals/pilot-1.21.1/). Entregue decisão de design, cena e linha do tempo aos marcos 2, 4, 5 e 6.
+- **Saída.** Compare até duas alternativas de uma mecânica sob recursos iniciais, cenário e seed equivalentes e com âncora vanilla. Registre custo, resultado, primeiro ciclo, repetição e rejeição, incluindo input, aceitação no servidor e feedback. Use JUnit para regras puras, GameTest para consequências e captura de cliente para temporização. Exija observação de jogadores para alegações de descoberta espontânea ou diversão.
+- **Risco e orçamento.** Mitigue opção dominante, vazamento de pistas e efeito antes da confirmação. Uma mecânica, duas alternativas, até dois passes focados e nenhuma imagem gerada exigida.
 
-## Etapa 3 — Modelagem e animação
+## Marco 2 — Direção artística, inventário e pacotes de briefing
 
-- **Estado e capacidade.** Parcial. O Blockbench já faz round-trip Java e Bedrock. O fixture tem o medidor GeckoLib, o gesto PAL e capturas em jogo. AzureLib tem prova de carregamento. Faltam reedição controlada de keyframe seguida de captura e prova em vistas e transições representativas.
-- **Dependências e arquivos.** Use a linha do tempo da etapa 1. Entregue pivôs estáveis à etapa 2 e UV à etapa 4. Abra [autoria externa](../.agents/skills/mc-asset-craft/references/external-authoring.md), `blockbench.mjs`, `fixtures/neoforge-1.21.1/rig-review.json` e o source set `externalTools` do fixture.
-- **Conclusão.** Reabra a fonte editável, altere uma pose intermediária, reexporte e registre a mudança em jogo. Confira hierarquia, pivôs, UV, interpolações, repouso, ação, cancelamento e retorno. Prove primeira e terceira pessoa onde se aplicam. Mantenha rota nativa para rigs simples e use GeckoLib, PAL ou AzureLib conforme o consumidor.
-- **Risco e limite.** Mudança de eixo, câmera mascarando defeito, perda de hierarquia, exportador de outra versão e clipe carregado sem reprodução. Um rig, até dois clipes de entidade e um gesto de jogador.
+- **Estado e revalidação.** Biblioteca, referências e revisão Vanilla+ existentes. Preserve o catálogo e as fontes. A skill canônica, o manifesto, a geometria de folhas e os dois caminhos de handoff estão pendentes. Instruções antigas podem induzir pintura pelo agente.
+- **Arquivos e dependências.** Proponha `.agents/skills/mc-art-orchestrator/SKILL.md` e contratos estruturados ao lado dela. Atualize o [orquestrador geral](../.agents/skills/mc-quality-orchestrator/SKILL.md), as entradas de [direção](../.agents/skills/mc-art-direction/SKILL.md) e [asset craft](../.agents/skills/mc-asset-craft/SKILL.md) e as referências [pixel-vanilla](../.agents/skills/mc-asset-craft/references/pixel-vanilla.md), [conceitos-gerados](../.agents/skills/mc-asset-craft/references/conceitos-gerados.md) e [receitas](../.agents/skills/mc-asset-craft/references/receitas.md). Use contexto do marco 1 e UV provisório se necessário. O manifesto segue para o marco 3.
+- **Saída.** Produza pacote manual por arquivo e pacote portátil de direção e revisão. Gere a folha técnica duas vezes e confira determinismo e geometria por ID. Prove uma família com tamanho nativo diferente de 16×16. Teste remoção de referência restrita do pacote e da prévia do adaptador. Faça prévia local de endpoint, arquivos, hashes e custo, sem transmissão no teste padrão. Audite instruções por conflitos de autoria e rode roteamento em testes isolados. Reconfirme limites das interfaces. [Contrato de arte](CREATIVE_QUALITY_UPGRADE.md#contrato-de-trabalho-artístico)
+- **Risco e orçamento.** Controle versões do manifesto, capacidade visual do briefing, direitos de envio e divergências entre interfaces. Um lote de até três famílias, uma folha de cada tipo, duas revisões de briefing e zero chamadas externas para o gate inicial.
 
-## Etapa 4 — Arte
+## Marco 3 — Validação, importação e revisão de retornos
 
-- **Estado e capacidade.** Parcial. Biblioteca pesquisável, produção em grade nativa, comparação e revisão por hash já existem. Há prova herdada para o medidor e a interface da prensa. Falta uma rodada representativa que cubra silhueta, repetição e UV na direção pedida.
-- **Dependências e arquivos.** Use as skills de [direção artística](../.agents/skills/mc-art-direction/SKILL.md) e [asset craft](../.agents/skills/mc-asset-craft/SKILL.md), a ficha e seus validadores, e `fixtures/visual-lab-1.21.1/`. Comece antes de desenhar os assets das etapas 2 e 3. Feche com UV e enquadramento estabilizados.
-- **Conclusão.** Revise uma família de item ou ícone, uma de material repetível e uma aplicada a modelo. Registre duas âncoras 1.21.1 e a decisão da biblioteca por família. Valide o PNG a 1×, os usos aplicáveis no cliente e a correspondência do hash com o empacotado. Prove que PNG alterado ou família sem cobertura falha na conferência.
-- **Risco e limite.** Bleed de UV, textura ilegível no jogo, repetição visível e captura de versão antiga. Até duas propostas para a família reprovada e dois passes com a mesma cena. Estilo explícito prevalece no critério de encaixe.
+- **Estado e revalidação.** Validação de PNG, comparação em jogo e vínculo por hash já existem. Faltam importador comum aos dois modos, segregação de retornos reprovados e prova de correção localizada com revisão vinculada.
+- **Arquivos e dependências.** Use o manifesto do marco 2. Reuse [asset_tool.py](../.agents/skills/mc-asset-craft/scripts/asset_tool.py), [validate_assets.py](../.agents/skills/mc-asset-craft/scripts/validate_assets.py), [vanilla_review.py](../.agents/skills/mc-asset-craft/scripts/vanilla_review.py), a [ficha Vanilla+](../.agents/skills/mc-asset-craft/templates/revisao-vanilla.md), [test_assets.py](../tests/test_assets.py) e o [laboratório](../fixtures/visual-lab-1.21.1/). Use o UV final do marco 4 para revisar materiais de modelos.
+- **Saída.** Importe retorno manual real e retorno simulado da API pelo mesmo núcleo, registrando prova real da API separadamente quando autorizada. Teste ID ausente, duplicado ou desconhecido, arquivo corrompido, dimensões e alpha divergentes, célula desalinhada, UV incorreto e revisão trocada. Prove que falhas impedem promoção e que uma correção localizada preserva a região aprovada. Inspecione a 1×, capture a família em jogo e confronte PNG, integrado e hash aprovado.
+- **Risco e orçamento.** O artista pode acertar o canvas e errar células, alpha ou conteúdo. Preserve retornos originais e contabilize erros, correções e cliques manuais. Comece com uma proposta raster por asset em 1K quando adequado e até duas correções localizadas. Use 2K se o requisito de precisão justificar. Reserve 4K e 8K para necessidade comprovada e autorização. Gasto padrão zero até configurar e autorizar o teto.
 
-## Etapa 5 — Áudio e UX
+## Marco 4 — Modelos, UVs, rigs e animações
 
-- **Estado e capacidade.** Parcial. O piloto tem sons originais de início e conclusão, Vorbis inspecionado e interface com estados. A prova herdada inclui teclado, escalas de GUI 1× e 2× e som desativado. Falta comparação por escuta posicional e repetição e uma revisão de pistas sem cor ou com efeitos reduzidos.
-- **Dependências e arquivos.** Use a sequência da etapa 1, sincronize com as etapas 2 e 3 e revise a interface com a etapa 4. Abra `evals/pilot-1.21.1/press-feedback.json`, `assets.py` no piloto, `media.py` em asset craft e [a referência de interação](../.agents/skills/mc-art-direction/references/biblioteca/interacao.md).
-- **Conclusão.** Uma interação com sucesso e rejeição e uma família sonora editável. Prove alinhamento com o servidor, feedback sem áudio, foco e teclado, estados em duas escalas e recuperação após reentrada. Confira formato, legenda, escuta posicional e repetição. Use LDLib2 quando composição ou binding justificarem a dependência.
-- **Risco e limite.** Clipping, sobreposição sonora, pista exclusiva de cor ou som, foco perdido e ação duplicada. Uma tela, uma interação e até dois passes.
+- **Estado e revalidação.** Blockbench 5.2.4 tem round-trip Java e Bedrock. O fixture já registra medidor GeckoLib, gesto PAL e capturas em jogo. AzureLib tem evidência de cache. Falta reedição controlada de keyframe até a prova in-game e cobertura de transições relevantes.
+- **Arquivos e dependências.** Use a batida do marco 1. Entregue UV ao marco 2 e pivôs ao marco 5. Use o fluxo do marco 3 para qualquer raster novo. Abra [autoria externa](../.agents/skills/mc-asset-craft/references/external-authoring.md), [blockbench.mjs](../.agents/skills/mc-asset-craft/scripts/blockbench.mjs), [rig-review.json](../fixtures/neoforge-1.21.1/rig-review.json) e [OrbitGauge e PlayerBrace](../fixtures/neoforge-1.21.1/src/externalTools/java/dev/mqdk/fixture/external/).
+- **Saída.** Reabra a fonte editável, altere uma pose intermediária e mostre a alteração após reexportar e integrar. Prove hierarquia, pivôs, UV, curva, repouso, ação, cancelamento e retorno. Capture em primeira e terceira pessoa quando aplicável. Escolha rota nativa para rigs simples e a biblioteca verificada conforme o consumidor.
+- **Risco e orçamento.** Confira eixos, escala, hierarquia, versões de exportação e ângulo de captura. Um rig, até dois clipes de entidade e um gesto, até dois passes. Reuse texturas aprovadas para o gate de geometria.
 
-## Etapa 6 — Integrações e QA
+## Marco 5 — VFX
 
-- **Estado e capacidade.** Parcial. Há JUnit, GameTests, MCTest direto e MCDev MCP no perfil, além de inspeção de JAR e exportador com `VERSION` no baseline local. A instalação pública local foi exercitada. A prova de produção encontrou a EULA, e a prova com dois clientes segue pendente.
-- **Dependências e arquivos.** Antecipe instalação, descoberta e smoke dos fixtures. Feche depois das etapas 1–5. Abra [instalação](install.md), [QA externo](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/external-qa.md), `scripts/skills.py`, `scripts/public_bundle.py` e os scripts de QA do perfil.
-- **Conclusão.** Em consumidores sintéticos novos, prove instalação, atualização, remoção, descoberta e coexistência com Jahrome, incluindo caminho Windows com espaços, acento e `&`. Valide build, testes proporcionais ao risco, recursos e JAR. Em instância limpa disponível com EULA aceita, prove sincronização com dois clientes e reentrada. Registre `skip` para a prova de produção indisponível. Preserve os comandos e o manifesto do instalador.
-- **Risco e limite.** Colisões de skills, rollback, pins alterados, dados ou ferramentas de teste empacotados e custo de contexto. Use no máximo dois consumidores sintéticos, consulta local para assinaturas, MCTest direto para cenários e MCP para consultas que justifiquem o custo.
+- **Estado e revalidação.** Partículas nativas no piloto e playback herdado de duas variantes Photon com LDLib2 e duas de Effekseer 1.70e com AAA Particles. Faltam interrupção, oclusão, limpeza sob reload e custo sob carga comparável.
+- **Arquivos e dependências.** Use tempo do marco 1, âncora do 4 e os marcos 2 e 3 para novo raster. Consulte [perfil de runtime](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/external-runtime.md), [effect-review.json](../fixtures/neoforge-1.21.1/effect-review.json), [author_effekseer.py](../fixtures/neoforge-1.21.1/author_effekseer.py) e [ExternalToolProbes.java](../fixtures/neoforge-1.21.1/src/externalTools/java/dev/mqdk/fixture/external/ExternalToolProbes.java).
+- **Saída.** Compare referência nativa e efeito composto no backend escolhido, com dois valores observáveis por rota. Prove a fonte, reexportação, playback, rejeição, interrupção, limpeza, oclusão e leitura nas distâncias típica e próxima. Compare desligado e ligado sob a mesma carga. Registre frametime e GPU quando houver instrumentação. Justifique o backend e preserve os pins verificados.
+- **Risco e orçamento.** Vigie emissão duplicada, resíduo, dependência de cliente no servidor, incompatibilidades de exportação e driver. Um gatilho, caminho nativo e um backend selecionado, até dois valores e dois refinamentos por rota.
 
-## Etapa 7 — Benchmark
+## Marco 6 — Áudio e UX
 
-- **Estado e capacidade.** Calibração herdada concluída. O harness congela MDK, avaliadores e skills. B, C e D passaram 3/3 GameTests na tarefa de calibração. O candidato consumiu mais tokens naquela tarefa. A rota econômica foi refinada depois da rodada. Dois avaliadores inéditos compilaram. A comparação principal ainda está pendente.
-- **Dependências e arquivos.** Requer gates baratos da etapa 6 e baseline imutável. Use [harness e comandos](../evals/README.md), [rubrica](../evals/rubric.md), `evals/benchmark.py` e `evals/grade_benchmark.py`. Os briefs inéditos e avaliadores lacrados ficam fora do workspace de implementação e da distribuição.
-- **Conclusão.** Primeiro valide roteamento, descoberta, hashes e replay do avaliador. Faça uma calibração isolada B/C/D de até 360 s por braço. Depois use duas tarefas inéditas, duas repetições por tarefa e até 720 s por turno. B usa Jahrome, C acrescenta MQDK de base e D acrescenta MQDK candidato. Fixe modelo, ferramentas, orçamento, seeds e cenários. Revise visualmente às cegas e separe JAR entregue, rebuild, comportamento e revisão criativa. Conte tokens pelo evento do provedor e registre ausências.
-- **Risco e limite.** Vazamento de tarefas, custo de contexto, concorrência na máquina e amostra pequena. Repita uma rodada pareada apenas se uma falha de infraestrutura invalidar a comparação. Promova ganhos apenas no alcance demonstrado, mantendo os gates funcionais. Mudanças feitas depois de ver a rodada principal exigem novas tarefas para medir efeito.
+- **Estado e revalidação.** Sons e interface do piloto com prova de teclado, escalas 1× e 2× e áudio desligado. Faltam comparação por escuta posicional, repetição e revisão de leitura sem cor ou com efeitos reduzidos.
+- **Arquivos e dependências.** Use linha do tempo do marco 1, visual dos marcos 2–3 e batida dos marcos 4–5. Abra [press-feedback.json](../evals/pilot-1.21.1/press-feedback.json), [media.py](../.agents/skills/mc-asset-craft/scripts/media.py), [interação](../.agents/skills/mc-art-direction/references/biblioteca/interacao.md) e as [fontes do piloto](../evals/pilot-1.21.1/assets.py).
+- **Saída.** Integre uma família sonora editável e uma interação com sucesso e rejeição. Prove alinhamento ao servidor, leitura sem áudio, foco e teclado, duas escalas e reentrada. Revise pistas sem depender de cor, som ou VFX pleno. Confira formato, legenda, localização, escuta posicional e repetição. Use LDLib2 se composição ou binding justificar.
+- **Risco e orçamento.** Limite clipping, sobreposição, ação duplicada e foco perdido. Uma tela, uma interação, uma família sonora e dois passes. Reuse o cenário e as capturas quando o observável continuar válido.
 
-## Evidências e resultados
+## Marco 7 — Integração e QA
 
-Use `.mqdk-work/creative-quality-upgrade/evidence/eNN/<execução>/`, com `e00` para a preparação e `e01` a `e07` para as etapas. Use um diretório novo por execução. Escreva `report.json` no formato do [schema de evidência](../.agents/skills/mc-quality-assurance/references/evidence.schema.json), com comando, versões, configuração relevante, observável, estado e caminhos relativos à execução. Guarde saídas em `logs/` e mídia, JARs, locais de trabalho e perfis em `artifacts/` ou em um diretório temporário. Use o relatório para decidir qual saída bruta abrir.
+- **Estado e revalidação.** JUnit, GameTests, cliente MCTest direto, fonte por MCDev MCP, inspeção de JAR e fluxo local de instalação já exercitados. Revalide pontos alterados. Produção com EULA e sincronização de dois clientes aguardam ambiente adequado.
+- **Arquivos e dependências.** Antecipe os smokes dos marcos 1–6 e feche após a integração. Use [instalação](install.md), [QA externo](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/external-qa.md), [qa.py e scripts de QA](../.agents/skills/mc-quality-assurance/scripts/), [skills.py](../scripts/skills.py) e [tests](../tests/).
+- **Saída.** Valide instalação, atualização, remoção, descoberta e coexistência com Jahrome em dois consumidores sintéticos, incluindo caminho Windows com espaços, acento e `&`. Prove build com Wrapper, testes proporcionais, pack e JAR sem dependências de teste. Onde houver instância limpa com EULA aceita, prove sincronização de dois clientes e reentrada. Nas demais situações, registre `skip` com motivo. Guarde comandos, manifesto, observáveis e consulta de assinatura resolvida.
+- **Risco e orçamento.** Observe colisões e rollback, pins, inclusão de artefatos e custo de contexto. Dois consumidores, um smoke por mudança e uma execução completa por candidato. Use fontes locais para assinaturas, MCTest direto para cenários e MCP para consultas pontuais.
 
-A distribuição usa a árvore canônica e pode incluir somente instruções, código, fixtures redistribuíveis e resumos pequenos e sanitizados. A regra atual de ignore cobre `.mqdk-work/` e `.mqdk/`. O exportador exclui esses caminhos. Mantenha snapshots, credenciais, dados privados, caches, capturas e demais materiais pesados fora dos diretórios exportados. Antes de preparar uma release, inspecione a lista de arquivos do pacote e valide instalação em pasta descartável.
+## Marco 8 — Benchmark e distribuição
 
-## Retomada em outro chat
+- **Estado e revalidação.** Calibração e instalação pública local com sete skills herdadas. Revalide o caminho alterado. O exportador codifica a contagem sete. A comparação inédita da edição, o custo manual/API e a compatibilidade da nova skill estão pendentes.
+- **Arquivos e dependências.** Depois dos gates do marco 7, use [README de avaliações](../evals/README.md), [rubrica](../evals/rubric.md), [benchmark.py](../evals/benchmark.py), [grade_benchmark.py](../evals/grade_benchmark.py), [benchmark_summary.py](../evals/benchmark_summary.py), [cases.json](../evals/cases.json), [public_bundle.py](../scripts/public_bundle.py), [skills.py](../scripts/skills.py) e [test_distribution.py](../tests/test_distribution.py). Distribua o conjunto canônico exato previsto de oito e preserve a leitura de manifestos históricos de sete. Não misture a nova tarefa com o histórico congelado.
+- **Saída.** Primeiro valide descoberta, roteamento, exports, hashes, replay, política raster e instalação em pasta isolada. Compare B com Jahrome, C com Jahrome e base MQDK e D com Jahrome e candidato. Congele variante, modelo, ferramentas, orçamento, seed e cena. Ofereça acesso equivalente ao artista aos três braços quando o teste depender dele. Registre modo manual e API em coortes distintas, tokens e intervenções de forma explícita. Preserve JAR entregue, rebuild e prova de jogo. Avalie às cegas com rubrica congelada. Inspecione o pacote público e prove instalação, atualização e remoção sem amostras privadas e sem tocar instalações globais.
+- **Risco e orçamento.** Controle vazamento, viés de revisão, contenção da máquina e amostra pequena. Comece com uma tarefa inédita e um turno B/C/D de até 360 s por braço após o gate barato. Expanda apenas se a decisão justificar, até duas tarefas inéditas com duas repetições pareadas e até 720 s por turno. Uma falha de infraestrutura autoriza repetir a rodada pareada invalidada. Reporte ganhos no alcance da prova. Se houver mudança após ver resultados, use nova tarefa para medir seu efeito.
 
-Passe o número da etapa e o limite da tarefa. O chat lê [a missão](CREATIVE_QUALITY_UPGRADE.md), as seções comuns e a ficha da etapa. Identifica o SHA e a variante local, confirma o primeiro gate pendente e consulta somente os links necessários a ele. Usa uma cópia descartável, guarda a evidência no diretório da etapa e atualiza a ficha ao terminar. Use `pass`, `fail` ou `skip` para a prova e informe o motivo de cada pendência. Preserve o baseline e as evidências de rodadas anteriores.
+## Matriz de ferramentas
+
+| Ferramenta | Uso e evidência herdada | Limite a verificar |
+| --- | --- | --- |
+| Jahrome | Base compatível de implementação e braço B. Treze skills instaladas conferidas na auditoria. | Descoberta, coexistência e versões no consumidor. |
+| Blockbench 5.2.4 | Autoria, prévia e round-trip. | Reexportação com mudança e revisão em jogo. |
+| Photon 2.2.9 e LDLib2 2.2.43 | Emissor serializado e reproduzido, UI e binding sondados. | Ciclo de vida, custo, lado físico e justificativa da dependência. |
+| Effekseer 1.70e e AAA Particles 2.0.0 | Exportação e playback do contêiner aceito. | Materiais, oclusão e compatibilidade do formato. |
+| GeckoLib 4.8.4, AzureLib 3.1.10 e PAL 1.1.6 | Rig e gesto em fixture para GeckoLib e PAL. AzureLib tem evidência de cache. | Selecionar por consumidor, provar o clipe editado e suas vistas. |
+| MCTest 1.21.1.1 | Execução local direta de cenários e captura. | Cenário reproduzível e JAR de teste separado. |
+| MCDev MCP 2.2.1 | Índice de fontes e consulta dirigida. | Assinatura conferida na versão resolvida e custo proporcional. |
+| GameTests e JUnit | Efeitos da mecânica no mundo e lógica pura. | Cobertura dos invariantes e falhas de comportamento. |
+| Spark | Perfil do servidor na rota externa de QA. | Fixar carga e cenário. Para frametime de cliente e GPU, usar medição apropriada. |
+| Pillow | Inspeção e transformação determinística de PNG. | Preservação de alpha, grade, borda, escala e hashes. |
+| FFmpeg | Inspeção e encode de mídia, incluindo Vorbis mono 48 kHz para sons posicionais no fluxo existente. | Escuta em runtime, clipping e repetição. |
+
+Abra os pins e comandos do perfil antes de adicionar ferramentas. Prefira o backend nativo e os scripts disponíveis quando atendem à cena. [Ferramentas](tools.md) · [Evidência externa](external-verification.md)
+
+## Evidências e pacotes de arte
+
+Use as raízes abaixo em cada projeto consumidor e no próprio MQDK. `e00` identifica a preparação, `e01` a `e08` identificam os marcos. Escolha um ID novo por execução e preserve rodadas anteriores.
+
+```text
+<projeto>/.mqdk-work/art-director-edition/
+  art/<lote-id>/
+    brief/       manifesto, briefings, folha técnica e folha de direção
+    inputs/      âncoras autorizadas, máscaras, fontes nativas, mapas de UV
+    returns/     exportações originais por provedor, ID e revisão
+    staging/     recortes, derivados e prévias para conferência
+    review/      fichas por ID, hashes, decisões e pacote portátil sanitizado
+  evidence/eNN/<execucao-id>/
+    report.json  cenário, versões, comandos, observáveis e resultado
+    logs/        saídas de execução com dados sensíveis removidos
+    artifacts/   capturas, medições e JARs de teste
+```
+
+Antes de gravar, confira com `git check-ignore -v -- <caminho>` no projeto consumidor. O MQDK já ignora `/.mqdk-work/` e `/.mqdk/`. Se o consumidor não tiver exclusão, configure uma regra local em `.git/info/exclude` sob escopo autorizado ou use um diretório temporário fora do projeto. Guarde credenciais em armazenamento de segredos externo à árvore do projeto, conforme o ambiente. Material restrito permanece no armazenamento local aprovado, fora do pacote e de qualquer transmissão. Se necessário, use `inputs/restricted/` como área local segregada e excluída da lista de envio. Inclua no pacote portátil e na prévia do adaptador somente os arquivos e hashes autorizados para o destino. Confira anexos, logs, metadados e lista do bundle antes de compartilhar. Git e distribuição recebem somente código, contratos, fontes redistribuíveis aprovadas e resumos pequenos sanitizados. Retornos brutos, caches, perfis, capturas pesadas, credenciais e dados privados ficam na área local ou em armazenamento privado autorizado.
+
+Use o [schema de evidência](../.agents/skills/mc-quality-assurance/references/evidence.schema.json) com `pass`, `fail` ou `skip`, caminho relativo, comando, versões e observável. Justifique cada `skip`. Armazene tokens, imagens, tentativas, custo e handoffs em um resumo referenciado pelo relatório quando aplicável. Vincule cada aprovação visual à cena e ao hash do asset realmente integrado. Para a distribuição, confira a lista do exportador e inspecione a instalação em pasta descartável.
+
+## Retomada em outra sessão
+
+1. Receba o número do marco, seu objetivo, autorização e orçamento. Leia a [missão e os contratos](CREATIVE_QUALITY_UPGRADE.md), o baseline, as convenções de evidência e a ficha do marco. Use a matriz somente quando precisar escolher ou validar ferramenta.
+2. Confirme a variante Git ou local e as dependências da ficha. Abra o primeiro arquivo ligado ao gate pendente e somente as demais referências que resolvam a próxima decisão. Comece pela prova mais barata em uma cópia descartável.
+3. Execute no limite da ficha. Registre o relatório e atualize apenas o progresso do marco, com comando, resultado, caminho da evidência e próximo gate. Preserve o histórico. Se houver bloqueio, indique o teste que pode continuar e a condição para retomar o restante.
