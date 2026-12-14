@@ -1,9 +1,11 @@
 ---
 name: mc-game-feel
-description: Refine responsividade, peso, timing, easing e sincronização de áudio, animação e VFX em ações Minecraft. Use para diagnosticar movimento, combate e feedback com evidência temporal.
+description: Refine responsividade, peso, timing, easing, composição e mixagem de áudio, sincronização de animação e VFX em ações Minecraft. Use para diagnosticar movimento, combate e feedback com evidência temporal.
 ---
 
 # Game feel
+
+Para escolher, compor e verificar sons posicionais, abra [áudio e escuta em jogo](references/audio.md).
 
 Para efeitos, use a [partitura de VFX](references/vfx.md) para escolher camadas, curvas, custo, legibilidade e critérios de interrupção.
 
@@ -13,5 +15,5 @@ Abra [movimento, VFX e áudio](../mc-art-direction/references/biblioteca/movimen
 
 - Responda ao input com um sinal local reversível quando houver espera. Marque aceitação pela confirmação do servidor e alinhe consequência, contato, som e VFX. Faça a rejeição explicar o motivo com retorno discreto. Dimensione o compromisso e a recuperação a partir do controle exigido pelo loop.
 - Escolha trajetória, easing e aceleração por fase. Examine arcos, peso, continuidade de posição e velocidade, follow-through e sobreposição de partes. Reuse um editor de curvas ou amostre uma timeline determinística pequena para investigar uma transição.
-- Use uma ênfase principal e limite emissão, cauda e sobreposição por distância e simultaneidade. Preserve sinais críticos sem som, cor ou shake como único canal. Prototipe com recursos existentes ou placeholders explicitamente provisórios e encaminhe autoria raster nova ao fluxo que prioriza Nano Banana 3.
+- Use uma ênfase principal e limite emissão, cauda e sobreposição por distância e simultaneidade. Preserve sinais críticos sem som, cor ou shake como único canal. Prototipe com recursos existentes ou placeholders provisórios. Entregue ordem de frames, centros, evento de disparo e critérios de continuidade a [mc-art-orchestrator](../mc-art-orchestrator/SKILL.md) para pintura pelo Nano Banana 3.
 - Compare cenário e enquadramento fixos. Registre estado, tick disponível e frame ou timestamp de cada batida. Exercite rejeição, repetição rápida, cancelamento e reentrada quando pertinentes. Use uma folha ordenada com `mc-asset-craft` para pose e guarde a sequência temporizada para flicker, easing e percepção de peso. Teste as perspectivas relevantes e observe jogadores para julgar sensações.

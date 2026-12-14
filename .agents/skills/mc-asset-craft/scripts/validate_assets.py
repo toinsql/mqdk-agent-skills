@@ -14,7 +14,7 @@ from PIL import Image
 
 IDENTIFIER = re.compile(r"([a-z0-9_.-]+):([a-z0-9_./-]+)")
 RESOURCE_PATH = re.compile(r"[a-z0-9_./-]+")
-JSON_HANDLERS = {"models", "blockstates", "atlases", "particles", "lang", "geo"}
+JSON_HANDLERS = {"models", "blockstates", "atlases", "particles", "lang", "geo", "animations"}
 OLD_DATA_DIRS = {
     "advancements", "functions", "item_modifiers", "loot_tables",
     "predicates", "recipes", "structures",
@@ -123,8 +123,9 @@ class Validator:
 
     def validate_file(self, path):
         parts = path.split("/")
+        sound_definition = len(parts) == 3 and parts[0] == "assets" and parts[2] == "sounds.json"
         if (not RESOURCE_PATH.fullmatch(path) or any(p in ("", ".", "..") for p in parts)
-                or len(parts) < 4 or not re.fullmatch(r"[a-z0-9_.-]+", parts[1])):
+                or (len(parts) < 4 and not sound_definition) or not re.fullmatch(r"[a-z0-9_.-]+", parts[1])):
             self.issue("resource-path", path, "invalid resource location")
             return
         domain, _, category, *tail = parts
@@ -146,6 +147,11 @@ class Validator:
                 with Image.open(io.BytesIO(self.files[path]())) as image:
                     if any(image.convert("RGBA").getchannel("A").histogram()[1:255]):
                         self.issue("image-alpha", path, "expected binary alpha")
+        if domain == "assets" and category == "sounds" and path.endswith(".ogg"):
+            data = self.files[path]()
+            if not (len(data) > 27 and data.startswith(b"OggS")
+                    and data[27 + data[26]:].startswith(b"\x01vorbis")):
+                self.issue("sound-format", path, "expected Ogg Vorbis")
         if path.endswith((".json", ".mcmeta")):
             obj = self.load_json(path)
             if not isinstance(obj, dict):
@@ -154,6 +160,8 @@ class Validator:
                 self.animation(path, obj["animation"])
             if domain == "assets" and category in JSON_HANDLERS and path.endswith(".json"):
                 getattr(self, category)(path, obj)
+            if sound_definition:
+                self.sounds(path, parts[1], obj)
             if domain == "data" and path.endswith(".json"):
                 self.data(path, category, obj)
 
@@ -164,6 +172,8 @@ class Validator:
             return
         if not isinstance(obj, dict):
             raise ValueError("animation needs an object")
+        if "interpolate" in obj and type(obj["interpolate"]) is not bool:
+            raise ValueError("texture animation interpolate needs a boolean")
         (w, h), _ = self.load_png(png)
         width, height = obj.get("width"), obj.get("height")
         if width is None and height is None:
@@ -273,10 +283,15 @@ class Validator:
                 self.reference(path, ref, "models", ".json", "blockstate model")
 
     def atlases(self, path, obj):
-        for source in obj.get("sources", []):
+        sources = obj.get("sources")
+        if not isinstance(sources, list):
+            raise ValueError("atlas sources needs an array")
+        for source in sources:
             if not isinstance(source, dict):
                 raise ValueError("atlas source needs an object")
             kind = source.get("type")
+            if not isinstance(kind, str) or not kind:
+                raise ValueError("atlas source needs a type")
             if kind in ("single", "minecraft:single", "unstitch", "minecraft:unstitch"):
                 self.reference(path, source.get("resource"), "textures", ".png", "atlas source")
             if kind in ("paletted_permutations", "minecraft:paletted_permutations"):
@@ -297,6 +312,64 @@ class Validator:
         for key, value in obj.items():
             if not key or not isinstance(value, str):
                 self.issue("lang-entry", path, f"invalid translation for {key!r}")
+
+    def animations(self, path, obj):
+        if not path.endswith(".animation.json"):
+            return
+        clips = obj.get("animations")
+        if not isinstance(clips, dict) or not clips:
+            raise ValueError("animation file needs a named clips object")
+        for name, clip in clips.items():
+            if not name or not isinstance(clip, dict):
+                raise ValueError("animation clip must be a named object")
+            duration = clip.get("animation_length", 0)
+            if not number(duration) or duration < 0:
+                self.issue("animation-length", path, f"{name} needs a finite nonnegative length")
+            if not isinstance(clip.get("bones", {}), dict):
+                self.issue("animation-bones", path, f"{name} bones needs an object")
+
+    def sounds(self, path, namespace, obj):
+        aliases = {}
+        for name, event in obj.items():
+            if (not RESOURCE_PATH.fullmatch(name) or not isinstance(event, dict)
+                    or not isinstance(event.get("sounds"), list)):
+                self.issue("sound-event", path, f"invalid definition for {name!r}")
+                continue
+            aliases[name] = []
+            for sound in event["sounds"]:
+                if isinstance(sound, str):
+                    sound = {"name": sound}
+                if not isinstance(sound, dict) or sound.get("type", "file") not in ("file", "event"):
+                    self.issue("sound-entry", path, f"invalid entry in {name!r}")
+                    continue
+                ref = sound.get("name")
+                if sound.get("type") != "event":
+                    self.reference(path, ref, "sounds", ".ogg", "sound file")
+                    continue
+                ident = IDENTIFIER.fullmatch(ref if isinstance(ref, str) and ":" in ref else f"minecraft:{ref}")
+                if not isinstance(ref, str) or not ident:
+                    self.issue("sound-alias", path, f"invalid event reference {ref!r}")
+                    continue
+                target_ns, target_name = ident.groups()
+                target = f"assets/{target_ns}/sounds.json"
+                if target_ns == namespace:
+                    aliases[name].append(target_name)
+                if target in self.files and target_name not in self.load_json(target):
+                    self.issue("sound-alias", path, f"unknown sound event {ref}")
+                elif target not in self.files:
+                    self.unknown_refs.add(target_ns)
+        reported = set()
+        for event in aliases:
+            pending = [(event, frozenset())]
+            checked = set()
+            while pending:
+                current, chain = pending.pop()
+                if current in chain and current not in reported:
+                    self.issue("sound-cycle", path, f"event alias cycle at {current}")
+                    reported.add(current)
+                if current not in checked:
+                    checked.add(current)
+                    pending.extend((target, chain | {current}) for target in aliases.get(current, []))
 
     def geo(self, path, obj):
         if not path.endswith(".geo.json") or "minecraft:geometry" not in obj:
@@ -350,6 +423,10 @@ class Validator:
             self.issue("tag-values", path, "tag values needs an array")
         if category == "recipe" and not isinstance(obj.get("type"), str):
             self.issue("recipe-type", path, "recipe type needs a resource identifier")
+        if category == "recipe" and obj.get("type") in ("minecraft:crafting_shaped", "minecraft:crafting_shapeless"):
+            result = obj.get("result")
+            if not isinstance(result, dict) or not isinstance(result.get("id"), str):
+                self.issue("recipe-result", path, "Minecraft 1.21.1 crafting result needs an object with id")
         if category == "loot_table" and "pools" in obj and not isinstance(obj["pools"], list):
             self.issue("loot-pools", path, "loot pools needs an array")
         if category == "advancement" and not isinstance(obj.get("criteria"), dict):
@@ -386,6 +463,20 @@ def load_rules(path):
     return rules
 
 
+def check_pack(root, kind, stack):
+    if root.is_dir():
+        data = (root / "pack.mcmeta").read_bytes()
+    else:
+        data = stack.enter_context(zipfile.ZipFile(root)).read("pack.mcmeta")
+    obj = parse_json(data)
+    pack = obj.get("pack") if isinstance(obj, dict) else None
+    expected = {"resource": 34, "data": 48}[kind]
+    if (not isinstance(pack, dict) or type(pack.get("pack_format")) is not int
+            or pack["pack_format"] != expected or "description" not in pack
+            or {"min_format", "max_format"} & pack.keys()):
+        raise ValueError(f"{root}: expected Minecraft 1.21.1 {kind} pack_format {expected} and description")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
@@ -393,17 +484,21 @@ def main():
     parser.add_argument("roots", nargs="+", type=Path, help="resource roots or built JAR")
     parser.add_argument("--external", action="append", type=Path, default=[])
     parser.add_argument("--rules", type=Path, help="JSON rules for dimensions and alpha by resource path")
+    parser.add_argument("--pack", choices=("resource", "data"), help="also validate standalone pack.mcmeta")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
         with ExitStack() as stack:
+            if args.pack:
+                for root in args.roots:
+                    check_pack(root, args.pack, stack)
             own = resource_index(args.roots, stack)
             if not own:
                 raise ValueError("no assets/ or data/ entries in the supplied roots")
             rules = load_rules(args.rules) if args.rules else {}
             validator = Validator(own, resource_index(args.external, stack), rules)
             issues = validator.validate()
-    except (OSError, ValueError, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         issues = [{"level": "error", "code": "input", "path": "", "detail": str(exc)}]
     errors = sum(issue["level"] == "error" for issue in issues)
     if args.json:

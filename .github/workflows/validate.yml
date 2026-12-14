@@ -28,6 +28,33 @@ jobs:
           python -m unittest discover -s tests -v
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python evals/run.py
+      - name: Install the staged public bundle
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $bundle = Join-Path $env:RUNNER_TEMP 'mqdk-public'
+          $previous = Join-Path $env:RUNNER_TEMP 'mqdk-public-previous'
+          $consumer = Join-Path $env:RUNNER_TEMP 'mqdk consumidor & é'
+          python scripts/public_bundle.py $bundle
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath $bundle -Destination $previous -Recurse
+          Add-Content -LiteralPath (Join-Path $previous '.agents/skills/mc-game-feel/SKILL.md') -Value '<!-- previous package -->'
+          $ownSkill = Join-Path $consumer '.agents/skills/minecraft-modding'
+          New-Item -ItemType Directory -Path $ownSkill | Out-Null
+          Set-Content -LiteralPath (Join-Path $ownSkill 'SKILL.md') -Value 'independent skill'
+          python (Join-Path $previous 'scripts/skills.py') install --project $consumer
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($action in @('update', 'status')) {
+              python (Join-Path $bundle 'scripts/skills.py') $action --project $consumer
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          $expected = Get-FileHash -LiteralPath (Join-Path $bundle '.agents/skills/mc-game-feel/SKILL.md')
+          $installed = Get-FileHash -LiteralPath (Join-Path $consumer '.agents/skills/mc-game-feel/SKILL.md')
+          if ($expected.Hash -ne $installed.Hash) { throw 'Installed skill was not updated' }
+          python (Join-Path $bundle 'scripts/skills.py') remove --project $consumer
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-Content -LiteralPath (Join-Path $ownSkill 'SKILL.md') -Raw).Trim() -ne 'independent skill') {
+              throw 'Independent skill was modified'
+          }
       - name: Run real NeoForge fixture
         run: |
           $qa = '.agents/skills/mc-quality-assurance/scripts/qa.py'

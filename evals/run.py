@@ -40,8 +40,8 @@ def check_cases():
     return len(ids)
 
 
-def discovered(cwd, binary, timeout):
-    command = [binary, "app-server", "--listen", "stdio://"]
+def discovered(cwd, binary, timeout, options=()):
+    command = [binary, "app-server", "--listen", "stdio://", *options]
     with subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace") as child:
         lines = queue.Queue()

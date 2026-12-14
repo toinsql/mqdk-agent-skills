@@ -1,11 +1,13 @@
 import copy
 import importlib.util
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -62,6 +64,39 @@ class DistributionTests(unittest.TestCase):
             result = self.cli("install", "--project", project)
             self.assertEqual(result.returncode, 1)
             self.assertEqual((own / "SKILL.md").read_text(), "independent skill")
+
+    def test_user_scope_update_rolls_back_if_manifest_commit_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            sandbox = Path(folder)
+            consumer = sandbox / "consumer"
+            consumer.mkdir()
+            user_skills = sandbox / "user/.agents/skills"
+            previous = Path.cwd()
+            try:
+                os.chdir(consumer)
+                with patch.object(install, "USER_SKILLS", user_skills), patch.object(
+                    sys, "argv", ["skills.py", "install", "--user"]
+                ):
+                    self.assertEqual(install.main(), 0)
+            finally:
+                os.chdir(previous)
+
+            managed = install.read_manifest(user_skills)
+            replacement = sandbox / "candidate"
+            for name, files in managed.items():
+                for path in files:
+                    target = replacement / name / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes((install.SOURCE / name / path).read_bytes())
+            first = next(iter(managed))
+            (replacement / first / "SKILL.md").write_text("candidate", encoding="utf-8")
+            with patch.object(install, "SOURCE", replacement):
+                old, desired = install.build_plan(user_skills, "update")
+                with patch.object(install.os, "replace", side_effect=OSError("manifest commit failed")):
+                    with self.assertRaisesRegex(OSError, "manifest commit failed"):
+                        install.apply(user_skills, old, desired)
+            self.assertEqual(install.read_manifest(user_skills), managed)
+            self.assertEqual(install.fingerprint(user_skills / first), managed[first])
 
     def test_every_skill_frontmatter_and_relative_resource_links(self):
         for name in install.NAMES:

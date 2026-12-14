@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mqdk:art-package:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "coordinate_convention", "plan", "pages", "reference_evidence", "reference_master", "files"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "coordinate_convention": {"type": "string"},
+    "plan": {"type": "object", "description": "Validate this object with the accompanying manifest.schema.json."},
+    "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}},
+    "reference_evidence": {"type": "object", "additionalProperties": {"type": "object"}},
+    "reference_master": {"$ref": "#/$defs/strings"},
+    "files": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["sha256", "bytes"],
+        "properties": {"sha256": {"$ref": "#/$defs/sha256"}, "bytes": {"type": "integer", "minimum": 0}}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "point": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+    "rect": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0}},
+    "strings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "slot": {
+      "type": "object", "additionalProperties": false, "required": ["slot", "production", "native", "native_mask"],
+      "properties": {
+        "slot": {"$ref": "#/$defs/rect"}, "production": {"$ref": "#/$defs/rect"},
+        "native": {"$ref": "#/$defs/point"}, "native_mask": {"type": "string"},
+        "source_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "page": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "layout", "canvas", "origin", "cell", "scale", "padding", "section", "objective",
+                   "actionable", "slots", "path", "return", "upload", "reference_ids", "reference_cards", "reference_sheets"],
+      "properties": {
+        "id": {"type": "string"}, "layout": {"type": "string"}, "canvas": {"$ref": "#/$defs/point"},
+        "origin": {"$ref": "#/$defs/point"}, "cell": {"$ref": "#/$defs/point"},
+        "scale": {"type": "integer", "minimum": 1}, "padding": {"type": "integer", "minimum": 0},
+        "section": {"type": "string"}, "objective": {"type": "string"}, "objective_pt": {"type": "string"},
+        "actionable": {"type": "boolean"}, "path": {"type": "string"}, "return": {"type": "string"},
+        "upload": {"$ref": "#/$defs/strings"}, "reference_ids": {"$ref": "#/$defs/strings"},
+        "reference_sheets": {"$ref": "#/$defs/strings"},
+        "reference_cards": {"type": "object", "additionalProperties": {"type": "string"}},
+        "slots": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/slot"}}
+      }
+    }
+  }
+}

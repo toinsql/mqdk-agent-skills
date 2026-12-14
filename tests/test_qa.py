@@ -66,10 +66,12 @@ class Wrong {
                 archive.writestr("META-INF/neoforge.mods.toml", "modLoader = 'javafml'")
                 archive.writestr("META-INF/jarjar/testing.jar", buffer.getvalue())
                 archive.writestr("dev/mqdk/fixture/Foo.class", b"header")
+                archive.writestr(".cache/recipes", b"generated hash cache")
             issues = qa.jar_issues(outer, ["META-INF/neoforge.mods.toml", "not-there"], [])
-        self.assertEqual(len(issues), 2)
+        self.assertEqual(len(issues), 3)
         self.assertIn("missing entry: not-there", issues)
         self.assertTrue(any("testing.jar!" in issue and "mctest" in issue for issue in issues))
+        self.assertTrue(any(".cache/recipes" in issue for issue in issues))
 
     def test_task_discovery_does_not_accept_options_or_subproject_alias(self):
         tasks = set(qa.LISTED_TASK.findall("build - build\nsub:runGameTestServer - run\n---\n"))

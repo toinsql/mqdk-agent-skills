@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mqdkart:block/alloy_panel",
+    "bottom": "mqdkart:block/alloy_panel",
+    "side": "mqdkart:block/alloy_lamp"
+  }
+}

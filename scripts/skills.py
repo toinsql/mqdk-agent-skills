@@ -220,6 +220,8 @@ def verified_plan(target, mode):
         raise ValueError("run install before update")
     if mode == "install" and owned and owned != desired:
         raise ValueError("run update for a previously installed version")
+    if desired and not (ROOT / "VERSION").read_text(encoding="utf-8").strip():
+        raise ValueError("the MQDK distribution has an empty VERSION")
     return owned, desired
 
 

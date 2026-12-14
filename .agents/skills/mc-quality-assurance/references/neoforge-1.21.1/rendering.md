@@ -1,5 +1,9 @@
 # Pipeline gráfico 1.21.1
 
+Para a [jornada de UX](../../../mc-game-design/references/ux.md) simples, prefira GuiGraphics, slots de menu e Button nativo. Posicione em init a partir de leftPos/topPos e atualize active a partir do menu sincronizado. Tooltip.create com Component traduzível atende mouse e foco. Use LowDragLib (LDLib2) quando composição recorrente, layout ou binding de muitos controles justificar a dependência. Prove a versão resolvida, foco, resize e reconstrução antes de migrar.
+
+Associe os [sons](../../../mc-game-feel/references/audio.md) ao estado autoritativo. Em sounds.json confira namespace, caminho sem extensão e subtitle nas línguas suportadas. Para a prensa, ServerLevel.playSound com primeiro argumento null e SoundSource.BLOCKS distribui a batida na posição do bloco inclusive ao operador. Evite eco local. Compare com playsound de categoria block e pitch fixo em coordenadas relativas ao ouvinte antes de validar a interação completa.
+
 Base de assinaturas no artefato 21.1.268. Para outro pin da série 21.1, repita [a consulta local](api.md). Trabalhe no cliente físico.
 
 | Superfície | Âncora em 1.21.1 |

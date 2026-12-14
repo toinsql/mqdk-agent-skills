@@ -19,6 +19,10 @@ tasks.named('test') {
 }
 
 sourceSets {
+    compatExamples {
+        java.setSrcDirs([providers.gradleProperty('mqdkCompatExamplesDir').getOrElse(
+            '../../.agents/skills/mc-quality-assurance/templates/neoforge-1.21.1/java')])
+    }
     gameTest {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
@@ -28,6 +32,7 @@ sourceSets {
 neoForge {
     version = project.neo_version
     addModdingDependenciesTo sourceSets.gameTest
+    addModdingDependenciesTo sourceSets.compatExamples
     mods {
         mqdkfixture { sourceSet sourceSets.main }
         mqdkgametests { sourceSet sourceSets.gameTest }
@@ -53,7 +58,7 @@ neoForge {
     }
 }
 
-tasks.named('check') { dependsOn tasks.named('gameTestClasses') }
+tasks.named('check') { dependsOn tasks.named('gameTestClasses'), tasks.named('compileCompatExamplesJava') }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 def externalDirectory = providers.environmentVariable('MQDK_FIXTURE_EXTERNAL_JARS')

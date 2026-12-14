@@ -8,6 +8,7 @@ import wave
 from pathlib import Path
 from shutil import which
 from unittest.mock import patch
+from xml.etree import ElementTree
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +40,18 @@ versionRange = "[1.21.1]"
 
 
 class ExternalToolTests(unittest.TestCase):
+    def test_effekseer_authoring_changes_geometry_and_lifetime(self):
+        script = ROOT / "fixtures/neoforge-1.21.1/author_effekseer.py"
+        with tempfile.TemporaryDirectory() as folder:
+            for radius, frames in ((0.45, 36), (0.7, 72)):
+                output = Path(folder) / f"cue-{frames}.efkproj"
+                subprocess.run([sys.executable, str(script), str(output), "--radius", str(radius),
+                                "--frames", str(frames)], check=True, timeout=10)
+                nodes = ElementTree.parse(output).findall("./Root/Children/Node")
+                self.assertEqual([int(node.findtext("CommonValues/Life/Center")) for node in nodes], [frames // 2, frames])
+                self.assertAlmostEqual(float(nodes[0].findtext("DrawingValues/Ring/Outer_Fixed/Location/X")), radius)
+                self.assertAlmostEqual(float(nodes[1].findtext("DrawingValues/Ring/Outer_Fixed/Location/X")), radius * 1.3)
+
     def test_stage_reads_pinned_local_artifact_and_refuses_tampering(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

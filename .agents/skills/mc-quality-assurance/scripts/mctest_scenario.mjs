@@ -4,12 +4,45 @@ import { copyFile, mkdir, readFile, readdir, realpath, stat, writeFile } from 'n
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { mctestRequest } from './adapters.mjs';
 
 const methods = new Set(['status', 'snapshot', 'player', 'block', 'entities', 'screenshot',
-  'command', 'window.resize', 'time.step', 'time.status', 'key', 'click', 'look', 'teleport']);
-const mutating = new Set(['command', 'window.resize', 'time.step', 'key', 'click', 'look', 'teleport']);
+  'command', 'window.resize', 'time.step', 'time.status', 'key', 'click', 'clickWidget', 'look', 'teleport',
+  'keybind', 'selectSlot', 'closeScreen', 'reloadResources', 'clickSlot', 'useOn', 'useItem', 'breakBlock',
+  'world.reopen', 'quickMoveItem']);
+const mutating = new Set(['command', 'window.resize', 'time.step', 'key', 'click', 'clickWidget', 'look', 'teleport',
+  'keybind', 'selectSlot', 'closeScreen', 'reloadResources', 'clickSlot', 'useOn', 'useItem', 'breakBlock',
+  'world.reopen', 'quickMoveItem']);
+
+function worldSettings(world = {}) {
+  const { flat = true, structures = false, gamemode = 'creative', difficulty = 'peaceful' } = world;
+  if (typeof flat !== 'boolean' || typeof structures !== 'boolean'
+      || !['creative', 'survival', 'adventure'].includes(gamemode)
+      || !['peaceful', 'easy', 'normal', 'hard'].includes(difficulty)) {
+    throw new Error('Invalid scenario world parameters');
+  }
+  return { flat, structures, gamemode, difficulty };
+}
+
+async function quickMoveItem(request, params) {
+  const { item, menu, slots } = params;
+  if (typeof item !== 'string' || !/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(item)
+      || typeof menu !== 'string' || !Number.isSafeInteger(slots) || slots < 1 || slots > 108) {
+    throw new Error('Specify item, menu class and number of source slots');
+  }
+  const { container, screen } = await request('snapshot');
+  if (container?.menuClass !== menu) {
+    throw new Error('Expected source menu ' + menu + '; observed ' + (container?.menuClass ?? screen?.simpleName ?? 'none'));
+  }
+  const matches = container.slots.filter(row => row.index < slots && row.active && row.item === item);
+  if (!matches.length) throw new Error('Missing source item ' + item);
+  for (const row of matches) {
+    await request('clickSlot', { index: row.index, clickType: 'QUICK_MOVE' });
+  }
+  return { slots: matches.map(row => row.index), item, count: matches.reduce((sum, row) => sum + row.count, 0) };
+}
 
 function safePath(root, path) {
   const child = relative(root, path);
@@ -64,17 +97,23 @@ async function artifactFiles(gameDir, rule) {
 }
 
 async function collectArtifact(gameDir, output, previous, rule) {
+  const names = rule.files ?? [];
+  if (!Array.isArray(names) || names.some(name => typeof name !== 'string' ||
+    !/^[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(name) || !name.endsWith(rule.suffix))) {
+    throw new Error('Expected simple artifact names matching ' + rule.suffix);
+  }
   for (let i = 0; i < 24; i++) {
     const files = await artifactFiles(gameDir, rule);
     const additions = files.filter(file => file.bytes > 0 &&
       !previous.some(old => old.path === file.path && old.changed === file.changed && old.bytes === file.bytes));
-    if (additions.length) {
-      for (const item of additions) await copyFile(item.path, resolve(output, basename(item.path)));
-      return additions;
+    if (additions.length && names.every(name => additions.some(item => basename(item.path) === name))) {
+      const selected = names.length ? additions.filter(item => names.includes(basename(item.path))) : additions;
+      for (const item of selected) await copyFile(item.path, resolve(output, basename(item.path)));
+      return selected;
     }
     await delay(500);
   }
-  throw new Error('No new ' + rule.suffix + ' artifact in ' + rule.directory);
+  throw new Error('Missing new artifact(s) in ' + rule.directory + ': ' + (names.join(', ') || rule.suffix));
 }
 
 async function ready(request, gameDir, seconds) {
@@ -101,10 +140,27 @@ async function ready(request, gameDir, seconds) {
   throw new Error('Timed out waiting for a ready client: ' + reason);
 }
 
-async function run(options) {
+async function waitForSnapshot(request, step, params) {
+  const deadline = Date.now() + step.expectWithinMs;
+  let result = await request('snapshot', params, step.expectWithinMs);
+  while (Date.now() < deadline) {
+    try {
+      for (const rule of step.expect) expect(result, rule);
+      break;
+    } catch {
+      if (deadline - Date.now() <= 150) break;
+      await delay(150);
+      result = await request('snapshot', params, Math.max(1, deadline - Date.now()));
+    }
+  }
+  return result;
+}
+
+export async function run(options, beforeStep) {
   const gameDir = await realpath(options['game-dir']);
   const output = resolve(options.out);
   const config = JSON.parse(await readFile(options.scenario, 'utf8'));
+  const world = worldSettings(config.world);
   if (!Array.isArray(config.steps) || !config.steps.length || config.steps.length > 60) {
     throw new Error('Specify between 1 and 60 scenario steps');
   }
@@ -112,6 +168,11 @@ async function run(options) {
   for (const step of config.steps) {
     if (!/^[a-z0-9-]{1,60}$/.test(step.id) || !methods.has(step.method) || ids.has(step.id)) {
       throw new Error('Duplicate id or unsupported scenario step: ' + step.id);
+    }
+    if (step.expectWithinMs !== undefined && (step.method !== 'snapshot' ||
+      !Number.isSafeInteger(step.expectWithinMs) || step.expectWithinMs < 1 ||
+      step.expectWithinMs > 10000 || !Array.isArray(step.expect) || !step.expect.length)) {
+      throw new Error('expectWithinMs requires a snapshot, assertions and a 1–10000 ms window');
     }
     ids.add(step.id);
   }
@@ -132,8 +193,7 @@ async function run(options) {
     const previousArtifacts = await Promise.all(artifactRules.map(rule => artifactFiles(gameDir, rule)));
     report.world = await request('world.create', {
       name: 'mqdk-' + randomUUID().slice(0, 12), seed: String(config.seed ?? 617),
-      gamemode: 'creative', flat: true, structures: false, difficulty: 'peaceful',
-      cheats: true, timeoutMs: 120000
+      ...world, cheats: true, timeoutMs: 120000
     }, 130000);
     created = true;
     const active = await request('status');
@@ -151,7 +211,38 @@ async function run(options) {
         await delay(step.delayMs);
       }
       const params = step.method === 'screenshot' ? { name: step.id, inline: false } : step.params ?? {};
-      const result = await request(step.method, params);
+      await beforeStep?.(step, gameDir);
+      let result;
+      if (step.method === 'world.reopen') {
+        const { levelId } = report.world;
+        if (typeof levelId !== 'string' || !/^mqdk-[0-9a-f-]{12}$/.test(levelId)) {
+          throw new Error('Scenario has no owned save to reopen');
+        }
+        const left = await request('world.leave', { timeoutMs: 45000 }, 55000);
+        if (!left.left) throw new Error('Owned world did not close and save');
+        result = await request('world.join', { name: levelId, timeoutMs: 120000 }, 130000);
+        const reopened = await request('status');
+        if (result.levelId !== levelId || reopened.state !== 'in-world' || !reopened.singleplayer) {
+          throw new Error('Scenario could not reopen its own world');
+        }
+      } else if (step.method === 'quickMoveItem') {
+        result = await quickMoveItem(request, params);
+      } else if (step.expectWithinMs) {
+        result = await waitForSnapshot(request, step, params);
+      } else {
+        result = await request(step.method, params, step.method === 'reloadResources' ? 60000 : 12000);
+      }
+      if (step.method === 'reloadResources') {
+        const deadline = Date.now() + 15000;
+        let state = await request('status');
+        while (state.state === 'loading' && state.singleplayer && Date.now() < deadline) {
+          await delay(150);
+          state = await request('status');
+        }
+        if (state.state !== 'in-world' || !state.singleplayer) {
+          throw new Error('Resource reload did not return to the test world');
+        }
+      }
       const entry = { id: step.id, method: step.method, milliseconds: Math.round(performance.now() - start) };
       report.steps.push(entry);
       if (step.method === 'screenshot') {
@@ -190,14 +281,16 @@ async function run(options) {
   return report.status === 'pass' ? 0 : 1;
 }
 
-const { values } = parseArgs({ options: {
-  scenario: { type: 'string' }, 'game-dir': { type: 'string' }, out: { type: 'string' },
-  port: { type: 'string', default: '25599' }, wait: { type: 'string', default: '180' }, quit: { type: 'boolean' }
-}});
-if (!values.scenario || !values['game-dir'] || !values.out || !(Number(values.wait) > 0)) {
-  console.error('Use --scenario FILE --game-dir ISOLATED_DIRECTORY --out NEW_DIRECTORY [--port PORT] [--quit]');
-  process.exitCode = 1;
-} else {
-  run(values).then(code => { process.exitCode = code; })
-    .catch(error => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { values } = parseArgs({ options: {
+    scenario: { type: 'string' }, 'game-dir': { type: 'string' }, out: { type: 'string' },
+    port: { type: 'string', default: '25599' }, wait: { type: 'string', default: '180' }, quit: { type: 'boolean' }
+  }});
+  if (!values.scenario || !values['game-dir'] || !values.out || !(Number(values.wait) > 0)) {
+    console.error('Use --scenario FILE --game-dir ISOLATED_DIRECTORY --out NEW_DIRECTORY [--port PORT] [--quit]');
+    process.exitCode = 1;
+  } else {
+    run(values).then(code => { process.exitCode = code; })
+      .catch(error => { console.error(error.message); process.exitCode = 1; });
+  }
 }

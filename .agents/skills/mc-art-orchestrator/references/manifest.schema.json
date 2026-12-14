@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mqdk:art-manifest:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "revision", "diagnosis", "art_bible", "families", "assets", "references", "relations", "layouts"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "project": {"$ref": "#/$defs/slug"},
+    "revision": {"$ref": "#/$defs/slug"},
+    "prompt_language": {"enum": ["en", "pt"]},
+    "diagnosis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inspected", "gameplay", "scope"],
+      "properties": {"inspected": {"$ref": "#/$defs/notes"}, "gameplay": {"$ref": "#/$defs/text"}, "scope": {"$ref": "#/$defs/text"}}
+    },
+    "art_bible": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "fantasy", "style", "user_requirements", "director_decisions", "official_cues", "original_cues", "silhouette", "proportions", "perspective", "lighting", "contrast", "density", "geometry", "alpha", "vfx", "ui", "family_rules", "review", "palettes"],
+      "properties": {
+        "version": {"$ref": "#/$defs/slug"},
+        "fantasy": {"$ref": "#/$defs/text"}, "style": {"$ref": "#/$defs/text"},
+        "user_requirements": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "director_decisions": {"$ref": "#/$defs/notes"},
+        "official_cues": {"$ref": "#/$defs/text"}, "original_cues": {"$ref": "#/$defs/text"},
+        "silhouette": {"$ref": "#/$defs/text"}, "proportions": {"$ref": "#/$defs/text"},
+        "perspective": {"$ref": "#/$defs/text"}, "lighting": {"$ref": "#/$defs/text"},
+        "contrast": {"$ref": "#/$defs/text"}, "density": {"$ref": "#/$defs/text"},
+        "geometry": {"$ref": "#/$defs/text"}, "alpha": {"$ref": "#/$defs/text"},
+        "vfx": {"$ref": "#/$defs/text"}, "ui": {"$ref": "#/$defs/text"},
+        "family_rules": {"$ref": "#/$defs/text"}, "review": {"$ref": "#/$defs/text"},
+        "palettes": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["ramp"],
+            "properties": {
+              "ramp": {"type": "array", "minItems": 2, "items": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"}},
+              "exception": {"$ref": "#/$defs/text"}
+            }
+          }
+        }
+      }
+    },
+    "families": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/family"}},
+    "assets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/asset"}},
+    "references": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+    "relations": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["from", "to", "role", "detail"],
+        "properties": {
+          "from": {"$ref": "#/$defs/assetId"}, "to": {"$ref": "#/$defs/assetId"},
+          "role": {"enum": ["model", "texture", "icon", "state", "ui", "effect", "dependency"]},
+          "detail": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "layouts": {"type": "object", "propertyNames": {"$ref": "#/$defs/slug"}, "additionalProperties": {"$ref": "#/$defs/layout"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "pattern": "\\S"},
+    "notes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}},
+    "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
+    "familyId": {"type": "string", "pattern": "^F[0-9]{2,}$"},
+    "assetId": {"type": "string", "pattern": "^[IBMTUV][0-9]{3,}$"},
+    "refId": {"type": "string", "pattern": "^R[0-9]{3,}$"},
+    "refIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/refId"}},
+    "section": {"enum": ["items-blocks", "models-uv", "ui", "vfx"]},
+    "size": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1, "maximum": 8192}},
+    "point": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
+    "rect": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0}},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "family": {
+      "type": "object", "additionalProperties": false, "required": ["id", "name", "brief", "scene", "reference_ids"],
+      "properties": {
+        "id": {"$ref": "#/$defs/familyId"}, "name": {"$ref": "#/$defs/text"}, "brief": {"$ref": "#/$defs/text"},
+        "scene": {"$ref": "#/$defs/text"}, "reference_ids": {"$ref": "#/$defs/refIds"}
+      }
+    },
+    "layout": {
+      "type": "object", "additionalProperties": false, "required": ["canvas", "cell", "scale", "padding", "origin", "section", "objective"],
+      "properties": {
+        "canvas": {"$ref": "#/$defs/size"}, "cell": {"$ref": "#/$defs/size"}, "origin": {"$ref": "#/$defs/point"},
+        "scale": {"type": "integer", "minimum": 1, "maximum": 64},
+        "padding": {"type": "integer", "minimum": 0},
+        "section": {"$ref": "#/$defs/section"}, "objective": {"$ref": "#/$defs/text"},
+        "objective_pt": {"$ref": "#/$defs/text"}
+      }
+    },
+    "asset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "family_id", "kind", "name", "version", "status", "action", "destination", "reference_ids", "brief", "evidence"],
+      "properties": {
+        "id": {"$ref": "#/$defs/assetId"}, "family_id": {"$ref": "#/$defs/familyId"},
+        "kind": {"enum": ["item", "block", "model", "uv", "ui", "vfx"]}, "name": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/slug"}, "status": {"enum": ["existing", "missing", "placeholder", "reusable", "inconsistent", "approved", "obsolete"]},
+        "summary_pt": {"$ref": "#/$defs/text"},
+        "action": {"enum": ["CREATE", "EDIT", "KEEP", "REMOVE"]},
+        "destination": {
+          "type": "object", "additionalProperties": false, "required": ["path", "proposed", "locator"],
+          "properties": {
+            "path": {"$ref": "#/$defs/text"}, "proposed": {"type": "boolean"},
+            "locator": {"$ref": "#/$defs/text"}
+          }
+        },
+        "source": {
+          "type": "object", "additionalProperties": false, "required": ["path", "authorized_for_handoff"],
+          "properties": {
+            "path": {"$ref": "#/$defs/text"}, "rect": {"$ref": "#/$defs/rect"},
+            "authorized_for_handoff": {"type": "boolean"}
+          }
+        },
+        "reference_ids": {"$ref": "#/$defs/refIds"}, "evidence": {"$ref": "#/$defs/notes"},
+        "brief": {
+          "type": "object", "additionalProperties": false,
+          "required": ["purpose", "form", "orientation", "detail", "originality", "defects", "restrictions", "acceptance", "reference_use"],
+          "properties": {
+            "purpose": {"$ref": "#/$defs/text"}, "form": {"$ref": "#/$defs/text"}, "orientation": {"$ref": "#/$defs/text"},
+            "detail": {"$ref": "#/$defs/text"}, "originality": {"$ref": "#/$defs/text"}, "defects": {"$ref": "#/$defs/text"},
+            "restrictions": {"$ref": "#/$defs/text"}, "acceptance": {"$ref": "#/$defs/text"},
+            "reference_use": {"type": "object", "propertyNames": {"$ref": "#/$defs/refId"}, "additionalProperties": {"$ref": "#/$defs/text"}}
+          }
+        },
+        "raster": {
+          "type": "object", "additionalProperties": false,
+          "required": ["native", "density", "projection", "alpha", "materials", "layout"],
+          "properties": {
+            "native": {"$ref": "#/$defs/size"},
+            "density": {
+              "type": "object", "additionalProperties": false, "required": ["value", "unit"],
+              "properties": {
+                "value": {"type": "number", "exclusiveMinimum": 0},
+                "unit": {"enum": ["texels/block", "texels/model-unit", "texels/gui-pixel", "texels/icon-slot", "texels/vfx-unit"]},
+                "exception": {"$ref": "#/$defs/text"}
+              }
+            },
+            "projection": {"$ref": "#/$defs/text"}, "alpha": {"enum": ["binary", "graded", "opaque"]},
+            "lock_source_silhouette": {"type": "boolean"},
+            "materials": {"$ref": "#/$defs/notes"}, "layout": {"$ref": "#/$defs/slug"},
+            "mask": {
+              "type": "object", "additionalProperties": false, "required": ["path", "authorized_for_handoff"],
+              "properties": {"path": {"$ref": "#/$defs/text"}, "authorized_for_handoff": {"type": "boolean"}}
+            }
+          }
+        },
+        "model": {
+          "type": "object", "additionalProperties": false, "required": ["format", "scale", "lock_geometry", "views"],
+          "properties": {
+            "format": {"$ref": "#/$defs/text"}, "scale": {"$ref": "#/$defs/text"},
+            "lock_geometry": {"type": "boolean"},
+            "views": {"type": "object", "propertyNames": {"enum": ["front", "back", "left", "right", "top", "bottom", "concept"]}, "additionalProperties": {"$ref": "#/$defs/refId"}}
+          }
+        },
+        "uv": {
+          "type": "object", "additionalProperties": false, "required": ["layout", "lock_islands", "faces"],
+          "properties": {
+            "layout": {"$ref": "#/$defs/text"}, "lock_islands": {"type": "boolean"},
+            "faces": {
+              "type": "array", "minItems": 1, "items": {
+                "type": "object", "additionalProperties": false, "required": ["name", "rect"],
+                "properties": {"name": {"$ref": "#/$defs/text"}, "rect": {"$ref": "#/$defs/rect"}}
+              }
+            }
+          }
+        },
+        "ui": {
+          "type": "object", "additionalProperties": false, "required": ["screen", "element", "state", "position", "scaling", "game_text"],
+          "properties": {
+            "screen": {"$ref": "#/$defs/text"}, "element": {"$ref": "#/$defs/text"},
+            "state": {"enum": ["normal", "hover", "pressed", "disabled", "static", "custom"]},
+            "position": {"$ref": "#/$defs/point"},
+            "scaling": {"enum": ["fixed", "stretch", "tile", "nine-slice"]},
+            "margins_ltrb": {"$ref": "#/$defs/rect"},
+            "game_text": {"$ref": "#/$defs/text"}
+          }
+        },
+        "vfx": {
+          "type": "object", "additionalProperties": false, "required": ["frames", "continuity"],
+          "properties": {
+            "frames": {
+              "type": "array", "minItems": 1, "items": {
+                "type": "object", "additionalProperties": false, "required": ["rect", "center", "ticks"],
+                "properties": {"rect": {"$ref": "#/$defs/rect"}, "center": {"$ref": "#/$defs/point"}, "ticks": {"type": "integer", "minimum": 1}}
+              }
+            },
+            "continuity": {"$ref": "#/$defs/text"}
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "model"}}}, "then": {"required": ["model"], "not": {"required": ["raster"]}}, "else": {"required": ["raster"]}},
+        {"if": {"properties": {"kind": {"const": "uv"}}}, "then": {"required": ["uv"]}},
+        {"if": {"properties": {"kind": {"const": "ui"}}}, "then": {"required": ["ui"]}},
+        {"if": {"properties": {"kind": {"const": "vfx"}}}, "then": {"required": ["vfx"]}}
+      ]
+    },
+    "reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "kind", "origin", "source", "version", "license", "author", "section", "aspect", "principle", "observation", "rights"],
+      "properties": {
+        "id": {"$ref": "#/$defs/refId"}, "title": {"$ref": "#/$defs/text"},
+        "kind": {"enum": ["native", "appearance", "link"]}, "origin": {"enum": ["file", "vanilla", "catalogue", "url"]},
+        "path": {"$ref": "#/$defs/text"}, "catalogue_id": {"$ref": "#/$defs/slug"}, "source": {"$ref": "#/$defs/text"},
+        "version": {"$ref": "#/$defs/text"}, "license": {"$ref": "#/$defs/text"}, "author": {"$ref": "#/$defs/text"},
+        "section": {"$ref": "#/$defs/section"}, "aspect": {"$ref": "#/$defs/text"},
+        "principle": {"$ref": "#/$defs/text"}, "observation": {"$ref": "#/$defs/text"},
+        "rights": {
+          "type": "object", "additionalProperties": false, "required": ["redistribute", "upload", "basis"],
+          "properties": {"redistribute": {"type": "boolean"}, "upload": {"type": "boolean"}, "basis": {"$ref": "#/$defs/text"}}
+        },
+        "native": {"$ref": "#/$defs/size"}, "sha256": {"$ref": "#/$defs/sha256"},
+        "display_scale": {"type": "integer", "minimum": 1, "maximum": 16}
+      }
+    }
+  }
+}

@@ -6,9 +6,11 @@ Use o Wrapper do projeto com JDK 21, NeoForge 21.1.x e Mojang Official Mappings.
 
 | Preciso de | Abra |
 | --- | --- |
+| Rigs, conversão de eixos, ModelPart, GeckoLib, AzureLib e PAL | [Animação](rigs.md) |
 | Localizar classes, sobrecargas e grafo transitivo | [Consulta local](api.md) |
 | Barramentos, networking, componentes e dados | [Implementação](implementation.md) |
 | HUD, render, modelo, textura em movimento, VFX | [Pipeline 1.21.1](rendering.md) |
+| Texturas Vanilla+, formatos de pack e laboratório visual | [Revisão de assets](art-lab.md) |
 | QA de cliente, servidor, restart, GameTest e JAR | [Execução e provas](testing.md) |
 | Fazer a ponte com as skills de animação e VFX locais | [Integração](visual-integration.md) |
 | Preparar ferramentas externas de QA ou testar bibliotecas opcionais | [QA externo](external-qa.md) e [runtime externo](external-runtime.md) |

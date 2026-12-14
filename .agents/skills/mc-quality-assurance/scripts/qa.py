@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -14,20 +15,28 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import compat_dependencies
+import local_api
+
 HERE = Path(__file__).resolve().parent
 TASK_NAME = re.compile(r":?(?:[A-Za-z0-9_.-]+:)*[A-Za-z0-9_][A-Za-z0-9_.-]*")
 LISTED_TASK = re.compile(r"^(" + TASK_NAME.pattern + r")(?= - |$)", re.MULTILINE)
 BUILTIN_DENY = (
     r"(?:^|/)mctest(?:/|[-_.])", r"(?:^|/)mc[-_]?test[-_]bridge(?:/|[-_.])",
     r"(?:^|/)mcdev[-_]?debug[-_]?bridge(?:/|[-_.])", r"(?:^|/)debugbridge(?:/|[-_.])",
-    r"^(?:tools|scripts)/", r"(?:^|/)gametests?/", r"\.bbmodel$",
+    r"^(?:tools|scripts|\.cache)/", r"(?:^|/)gametests?/", r"\.bbmodel$",
     r"(?:^|/)[^/]*GameTests?\.class$",
 )
 GAME_TEST_PASS = re.compile(r"All ([1-9][0-9]*) required tests passed")
 PACKAGE_CLIENT = re.compile(r"(?m)^\s*import\s+(?:static\s+)?(?:net.minecraft.client|com.mojang.blaze3d|net.neoforged.neoforge.client)\.")
 FOREIGN_MARKERS = re.compile(
     r"\b(?:EntityRenderState|LivingEntityRenderState|ItemModelResolver)"
-    r"\b|(?:import\s+net\.minecraftforge\.|import\s+net\.fabricmc\.)"
+    r"\b|\b(?:RegisterClientPayloadHandlersEvent|RegisterGuiOverlaysEvent)\b"
+    r"|(?:import\s+(?:static\s+)?(?:net\.minecraftforge\.|net\.fabricmc\.))"
+)
+PROFILE_IMPORT = re.compile(
+    r"(?m)^\s*import\s+(?P<static>static\s+)?(?P<name>(?:net\.minecraft|net\.neoforged|com\.mojang\.blaze3d)"
+    r"\.[\w.$]+(?:\.\*)?)\s*;"
 )
 SCAN_RULES = {
     "main-mod-client": re.compile(r"(?m)^\s*@Mod(?:\(|\b)"),
@@ -203,40 +212,13 @@ def gradle_classpath(args, root, artifacts):
     if code or not output.is_file():
         print("\n".join(read_log(log).splitlines()[-16:]))
         raise ValueError(f"classpath probe failed ({code}); see {log}")
-    # Keep explicit warnings separate from actual Gradle resolution failures.
-    data = json.loads(output.read_text(encoding="utf-8"))
-    wrong = [component for component in data["components"]
-             if component.startswith("net.neoforged:neoforge:") and not component.split(":")[-1].startswith("21.1.")]
-    wrong += [component for component in data["components"]
-              if component.startswith("net.neoforged:minecraft-dependencies:") and component.split(":")[-1] != "1.21.1"]
-    wrong += [Path(file).name for file in data["files"]
-              if re.match(r"neoforge-\d+\.\d+\.", Path(file).name)
-              and not Path(file).name.startswith("neoforge-21.1.")]
+    data = local_api.manifest(output)
+    wrong = compat_dependencies.profile_findings(data, local_api.classpath_files(data))
     print(f"{data['project']} {data['configuration']}: {len(data['files'])} paths, {len(data['components'])} components")
     print(f"Manifest: {output}")
     if wrong:
-        print("Unexpected NeoForge version: " + ", ".join(sorted(set(wrong))))
+        print_findings(wrong)
     return int(bool(wrong))
-
-
-def matching_classes(paths, search, limit):
-    query = search.replace(".", "/") if search.count(".") and "/" not in search else search
-    query = query.casefold()
-    matches = {}
-    for path in paths:
-        if path.is_file() and zipfile.is_zipfile(path):
-            with zipfile.ZipFile(path) as jar:
-                for entry in jar.namelist():
-                    if not entry.endswith(".class") or entry.startswith("META-INF/"):
-                        continue
-                    if query in entry[:-6].casefold():
-                        matches.setdefault(entry[:-6].replace("/", "."), path)
-        elif path.is_dir():
-            for file in path.rglob("*.class"):
-                entry = file.relative_to(path).with_suffix("").as_posix()
-                if query in entry.casefold():
-                    matches.setdefault(entry.replace("/", "."), path)
-    return sorted(matches.items(), key=lambda item: (item[0].casefold() != search.casefold(), len(item[0]), item[0]))[:limit]
 
 
 def jdk_tool(name):
@@ -250,46 +232,31 @@ def jdk_tool(name):
     return executable
 
 
-def api(args):
-    paths = [path.resolve() for path in args.jars]
-    if args.classpath:
-        data = json.loads(args.classpath.read_text(encoding="utf-8"))
-        paths.extend(Path(path) for path in data["files"])
-    paths = list(dict.fromkeys(paths))
-    if not paths:
-        raise ValueError("supply --classpath or at least one --jar")
-    results = matching_classes(paths, args.symbol, args.limit)
-    if not results:
-        print(f"No matching class for {args.symbol!r}")
-        return 1
-    if args.members is None:
-        for name, path in results:
-            print(f"{name}  [{path.name}]")
-        return 0
-    exact = [name for name, _ in results if args.symbol in (name, name.rsplit(".", 1)[-1])]
-    if len(exact) == 1:
-        selected = exact[0]
-    elif len(results) == 1:
-        selected = results[0][0]
+def print_findings(issues, as_json=False):
+    if as_json:
+        print(json.dumps(issues, ensure_ascii=False))
     else:
-        raise ValueError("ambiguous class; provide the fully qualified name")
-    origin = dict(results)[selected]
-    result = subprocess.run([jdk_tool("javap"), "-classpath", str(origin), "-public", selected],
-                            text=True, encoding="utf-8", errors="replace",
-                            capture_output=True, timeout=args.timeout)
-    if result.returncode:
-        print(result.stderr.strip())
-        return result.returncode
-    lines = result.stdout.splitlines()
-    if args.members:
-        lines = [line for line in lines if args.members.casefold() in line.casefold()]
-    print("\n".join(lines[:args.limit]))
-    if len(lines) > args.limit:
-        print(f"... {len(lines) - args.limit} line(s) omitted; raise --limit")
-    return int(not lines)
+        for issue in issues[:30]:
+            print("{level} [{code}] {file}:{line} {message}".format(**issue))
+        print(f"{len(issues)} finding(s)")
+    return int(any(issue["level"] == "error" for issue in issues))
 
 
-def source_risks(root):
+def dependency_command(args):
+    data = local_api.manifest(args.classpath)
+    if args.match is None:
+        results = compat_dependencies.findings(data, args.jars, args.side, lambda: jdk_tool("java"), args.timeout)
+        return print_findings(results, args.json)
+    terms = data.get("components", []) + [str(path) for path in local_api.classpath_files(data, args.jars)]
+    hits = [term for term in terms if args.match.casefold() in term.casefold()]
+    if args.json:
+        print(json.dumps(hits[:args.limit], ensure_ascii=False))
+    elif hits:
+        print("\n".join(hits[:args.limit]))
+    return int(not hits)
+
+
+def source_risks(root, api_index=None):
     risks = []
     config = root / "gradle.properties"
     if config.is_file():
@@ -316,6 +283,15 @@ def source_risks(root):
         foreign = FOREIGN_MARKERS.search(code)
         if foreign:
             add("version-api", foreign, "verify source dependency and actual symbol for 1.21.1")
+        if api_index:
+            for match in PROFILE_IMPORT.finditer(code):
+                name = match["name"]
+                if match["static"]:
+                    name = name.rsplit(".", 1)[0]
+                elif name.endswith(".*"):
+                    continue
+                if not api_index.class_exact(name):
+                    add("missing-api-import", match, f"{name} absent from supplied classpath")
         if SCAN_RULES["runtime-bus"].search(code):
             for match in SCAN_RULES["mod-bus-event"].finditer(code):
                 runtime_event = match[0] == "RenderLevelStageEvent"
@@ -375,13 +351,13 @@ def main():
     sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__)
     tools = parser.add_subparsers(dest="command", required=True)
-    for name in ("tasks", "run", "classpath", "scan", "api", "jar"):
+    for name in ("tasks", "run", "classpath", "scan", "api", "resource", "dependencies", "jar"):
         tool = tools.add_parser(name)
         if name in ("tasks", "run", "classpath", "scan"):
             tool.add_argument("project", type=Path)
         if name in ("tasks", "run", "classpath"):
             tool.add_argument("--out", type=Path, help="new evidence directory")
-        if name in ("tasks", "run", "classpath", "api"):
+        if name in ("tasks", "run", "classpath", "api", "dependencies", "scan"):
             tool.add_argument("--timeout", type=int, default=600)
         if name == "run":
             tool.add_argument("tasks", nargs="+", type=known_task)
@@ -390,14 +366,29 @@ def main():
             tool.add_argument("--subproject", default="")
             tool.add_argument("--configuration", default="compileClasspath",
                               choices=("compileClasspath", "runtimeClasspath"))
-        if name == "scan":
+        if name in ("scan", "dependencies"):
             tool.add_argument("--json", action="store_true")
-        if name == "api":
-            tool.add_argument("symbol")
+            tool.add_argument("--side", choices=("both", "client", "server"), default="both")
+        if name in ("scan", "api", "resource", "dependencies"):
             tool.add_argument("--classpath", type=Path)
             tool.add_argument("--jar", action="append", type=Path, default=[], dest="jars")
-            tool.add_argument("--members", nargs="?", const="")
+        if name in ("scan", "api", "resource"):
+            tool.add_argument("--no-cache", action="store_true")
+        if name in ("api", "resource", "dependencies"):
             tool.add_argument("--limit", type=int, default=20, choices=range(1, 201), metavar="1..200")
+        if name == "api":
+            tool.add_argument("symbol")
+            tool.add_argument("--exact", action="store_true", help="require one exact class name")
+            members = tool.add_mutually_exclusive_group()
+            members.add_argument("--members", nargs="?", const="")
+            members.add_argument("--method", help="exact declared method name or <init>")
+            tool.add_argument("--descriptor", help="exact JVM method descriptor")
+            tool.add_argument("--event", action="store_true", help="infer bus from the actual event hierarchy")
+        if name == "resource":
+            tool.add_argument("resource")
+            tool.add_argument("--show", action="store_true", help="preview an exact JSON or MCMETA path")
+        if name == "dependencies":
+            tool.add_argument("--match", help="fast filter of the resolved components and filenames")
         if name == "jar":
             tool.add_argument("file", type=Path)
             tool.add_argument("--require", action="append", default=[])
@@ -407,7 +398,12 @@ def main():
         if getattr(args, "timeout", 1) <= 0:
             raise ValueError("timeout must be positive")
         if args.command == "api":
-            return api(args)
+            javap = jdk_tool("javap") if args.event or args.method or args.members is not None else None
+            return local_api.query_api(args, javap)
+        if args.command == "resource":
+            return local_api.query_resource(args)
+        if args.command == "dependencies":
+            return dependency_command(args)
         if args.command == "jar":
             issues = jar_issues(args.file, ["META-INF/neoforge.mods.toml", *args.require], args.deny)
             print("\n".join(issues[:25]) if issues else f"JAR layout clean: {args.file.name}")
@@ -416,14 +412,14 @@ def main():
         if not project.is_dir():
             raise ValueError("project must be a directory")
         if args.command == "scan":
-            issues = source_risks(project)
-            if args.json:
-                print(json.dumps(issues, ensure_ascii=False))
-            else:
-                for issue in issues[:30]:
-                    print("{level} [{code}] {file}:{line} {message}".format(**issue))
-                print(f"{len(issues)} finding(s)")
-            return int(any(issue["level"] == "error" for issue in issues))
+            if not args.classpath and not args.jars:
+                return print_findings(source_risks(project), args.json)
+            paths, cache = local_api.lookup_context(args)
+            with local_api.catalog(paths, cache) as api_index:
+                issues = source_risks(project, api_index)
+            issues.extend(compat_dependencies.findings(local_api.manifest(args.classpath), args.jars,
+                                                      args.side, lambda: jdk_tool("java"), args.timeout))
+            return print_findings(issues, args.json)
         if args.out:
             artifacts = args.out.resolve()
             artifacts.mkdir(parents=True, exist_ok=False)
@@ -434,7 +430,7 @@ def main():
         if args.command == "classpath":
             return gradle_classpath(args, project, artifacts)
         return gradle_command(args, project, artifacts)
-    except (OSError, ValueError, zipfile.BadZipFile, subprocess.TimeoutExpired, re.error) as exc:
+    except (OSError, ValueError, sqlite3.Error, zipfile.BadZipFile, subprocess.TimeoutExpired, re.error) as exc:
         print(str(exc), file=sys.stderr)
         return 1
 

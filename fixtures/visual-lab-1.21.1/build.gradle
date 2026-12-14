@@ -1,0 +1,35 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+version = '0.1.0'
+group = 'dev.mqdk.artlab'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def clientDir = file(providers.gradleProperty('artLabGameDir').getOrElse('run/client'))
+def mctest = providers.gradleProperty('artLabMctestJar')
+neoForge {
+    version = project.neo_version
+    mods { mqdkart { sourceSet sourceSets.main } }
+    runs {
+        client {
+            client()
+            gameDirectory = clientDir
+            if (mctest.isPresent()) {
+                systemProperty 'mctest.port', providers.gradleProperty('artLabPort').getOrElse('25599')
+            }
+        }
+    }
+}
+
+if (mctest.isPresent()) {
+    def stage = tasks.register('stageMctest', Copy) {
+        from file(mctest.get())
+        into new File(clientDir, 'mods')
+        doFirst {
+            if (!file(mctest.get()).isFile()) throw new GradleException('Invalid MCTest JAR path')
+        }
+    }
+    tasks.named('runClient') { dependsOn stage }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

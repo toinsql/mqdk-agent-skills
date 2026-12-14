@@ -2,7 +2,7 @@
 
 ## Missão
 
-Elevar a qualidade dos mods que o Codex ajuda a criar, da primeira hipótese jogável ao refinamento em jogo. O MQDK deve orientar decisões de design, direção de arte, modelagem, animação, efeitos, áudio e UX, com evidências que permitam a outra sessão revisar o resultado. A edição evolui as sete skills, o instalador, as ferramentas e os fixtures existentes e propõe uma oitava skill canônica de orquestração artística. [Baseline, estado e critérios por marco](UPGRADE_PROGRESS.md)
+Elevar a qualidade dos mods que o Codex ajuda a criar, da primeira hipótese jogável ao refinamento em jogo. O MQDK orienta decisões de design, direção de arte, modelagem, animação, efeitos, áudio e UX com evidências que permitam a outra sessão revisar o resultado. A edição evolui as skills, o instalador, as ferramentas e os fixtures existentes e incorpora a orquestração artística canônica. [Baseline, estado e critérios por marco](UPGRADE_PROGRESS.md)
 
 ## Requisitos permanentes
 
@@ -19,7 +19,7 @@ Codex compõe folhas deterministicamente, recorta, normaliza e valida conforme o
 
 | Responsável | Contrato |
 | --- | --- |
-| `mc-art-orchestrator` proposta | Ativa a política, coordena inventário, briefing, handoff, importação, decisão artística e evidência. Mantém um ponto de entrada canônico e delega o conhecimento especializado. |
+| [`mc-art-orchestrator`](../.agents/skills/mc-art-orchestrator/SKILL.md) | Ativa a política, coordena inventário, briefing, handoff, decisão artística e evidência. Para a importação, encaminha ao marco 3. |
 | `mc-quality-orchestrator` | Coordena o ciclo completo e chama a orquestração artística por necessidade. |
 | `mc-art-direction` | Fornece referências, critérios de estilo, forma, luz, material e leitura. |
 | `mc-asset-craft` | Processa e integra recursos com operações determinísticas, ferramentas de geometria e validação. |

@@ -2,10 +2,16 @@
   "format_version": "1.8.0",
   "animations": {
     "animation.mqdkexternal.orbit": {
-      "loop": true,
-      "animation_length": 0.5,
+      "loop": false,
+      "animation_length": 0.9,
       "bones": {
-        "root": {"rotation": {"0.0": [0, 0, 0], "0.25": [0, 30, 0], "0.5": [0, 0, 0]}}
+        "rotor": {"rotation": {
+          "0.0": [0, 0, 0],
+          "0.15": {"post": [0, -12, 0], "lerp_mode": "catmullrom"},
+          "0.35": {"post": [0, 44, 0], "lerp_mode": "catmullrom"},
+          "0.55": {"post": [0, 18, 0], "lerp_mode": "catmullrom"},
+          "0.9": [0, 0, 0]
+        }}
       }
     }
   }

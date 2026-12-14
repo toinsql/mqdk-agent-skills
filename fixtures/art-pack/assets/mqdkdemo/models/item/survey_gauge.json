@@ -1,0 +1,17 @@
+{
+  "textures": {"case": "mqdkdemo:item/survey_gauge_uv", "particle": "#case"},
+  "elements": [
+    {
+      "from": [4, 4, 6],
+      "to": [12, 12, 10],
+      "faces": {
+        "north": {"uv": [0, 0, 4, 8], "texture": "#case"},
+        "south": {"uv": [4, 0, 8, 8], "texture": "#case"},
+        "west": {"uv": [8, 0, 10, 8], "texture": "#case"},
+        "east": {"uv": [10, 0, 12, 8], "texture": "#case"},
+        "up": {"uv": [0, 8, 4, 12], "texture": "#case"},
+        "down": {"uv": [4, 8, 8, 12], "texture": "#case"}
+      }
+    }
+  ]
+}
