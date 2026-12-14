@@ -1,5 +1,7 @@
 # NeoForge 1.21.1
 
+Para efeitos, confira a [matriz de VFX](vfx.md) e distinga API disponível, autoria, exportação e playback.
+
 Use o Wrapper do projeto com JDK 21, NeoForge 21.1.x e Mojang Official Mappings. Mantenha Minecraft, NeoForge, plugin Gradle, Wrapper e dependências fixados pelo consumidor. Para um novo projeto, selecione um release 21.1 compatível e comece pelo MDK ModDevGradle. O fixture do MQDK usa NeoForge 21.1.268, ModDevGradle 2.0.149 e Gradle 9.2.1, somente com nomes oficiais. Preserve NeoGradle em projetos existentes.
 
 | Preciso de | Abra |

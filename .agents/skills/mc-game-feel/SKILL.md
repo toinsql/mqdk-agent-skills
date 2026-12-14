@@ -5,6 +5,8 @@ description: Refine responsividade, peso, timing, easing e sincronização de á
 
 # Game feel
 
+Para efeitos, use a [partitura de VFX](references/vfx.md) para escolher camadas, curvas, custo, legibilidade e critérios de interrupção.
+
 Escolha uma ação vanilla de peso semelhante e defina as janelas antes de implementar. Marque input, resposta local, aceitação, antecipação, ação, contato, consequência autoritativa, impacto e retorno ao controle. Use ticks para lógica e timestamps para captura. Separe as duas bases de tempo e associe-as por um evento observado. Consulte [timing e perfis de movimento](references/timing.md) para montar a prova.
 
 Abra [movimento, VFX e áudio](../mc-art-direction/references/biblioteca/movimento.md) quando precisar de uma referência de antecipação, contato ou recuperação. Use `references.py search animacao game-feel --reviewed` na skill de arte para obter amostras. Um frame pode provar leitura da pose. Use vídeo ou sequência temporizada para frequência, duração e peso.

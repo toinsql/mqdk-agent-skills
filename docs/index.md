@@ -2,6 +2,7 @@
 
 | Buscar | Abrir |
 | --- | --- |
+| Marco 5, composição, Photon e Effekseer | [Partitura](../.agents/skills/mc-game-feel/references/vfx.md), [matriz técnica](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/vfx.md) e [laboratório](../fixtures/vfx/README.md) |
 | Requisitos, escopo, Definition of Done | [Orquestração](../.agents/skills/mc-quality-orchestrator/SKILL.md) |
 | Loop, risco, progressão, economia e acessibilidade | [Design](../.agents/skills/mc-game-design/SKILL.md) |
 | Vanilla+, paleta e legibilidade | [Arte](../.agents/skills/mc-art-direction/SKILL.md), [catálogo visual JSON](../.agents/skills/mc-art-direction/references/visual.json) |

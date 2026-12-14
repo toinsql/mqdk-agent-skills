@@ -88,7 +88,9 @@ O conteúdo integral dos planos anteriores permanece acessível via `git show d4
 
 ## Marco 5 — VFX
 
-- **Estado e revalidação.** Partículas nativas no piloto e playback herdado de duas variantes Photon com LDLib2 e duas de Effekseer 1.70e com AAA Particles. Faltam interrupção, oclusão, limpeza sob reload e custo sob carga comparável.
+- **14/12/2026.** [Cinco fontes e comandos](../fixtures/vfx/README.md) e [evidência por técnica](../fixtures/vfx/EVIDENCE.md). Duas rodadas em cópias descartáveis. Pintura V001 pendente. O diagnóstico OpenGL, GPU e sincronização em servidor dedicado ficam abertos.
+
+- **Ponto de partida antes da execução.** Partículas nativas no piloto e playback herdado de duas variantes Photon com LDLib2 e duas de Effekseer 1.70e com AAA Particles. Faltam interrupção, oclusão, limpeza sob reload e custo sob carga comparável.
 - **Arquivos e dependências.** Use tempo do marco 1, âncora do 4 e os marcos 2 e 3 para novo raster. Consulte [perfil de runtime](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/external-runtime.md), [effect-review.json](../fixtures/neoforge-1.21.1/effect-review.json), [author_effekseer.py](../fixtures/neoforge-1.21.1/author_effekseer.py) e [ExternalToolProbes.java](../fixtures/neoforge-1.21.1/src/externalTools/java/dev/mqdk/fixture/external/ExternalToolProbes.java).
 - **Saída.** Compare referência nativa e efeito composto no backend escolhido, com dois valores observáveis por rota. Prove a fonte, reexportação, playback, rejeição, interrupção, limpeza, oclusão e leitura nas distâncias típica e próxima. Compare desligado e ligado sob a mesma carga. Registre frametime e GPU quando houver instrumentação. Justifique o backend e preserve os pins verificados.
 - **Risco e orçamento.** Vigie emissão duplicada, resíduo, dependência de cliente no servidor, incompatibilidades de exportação e driver. Um gatilho, caminho nativo e um backend selecionado, até dois valores e dois refinamentos por rota.

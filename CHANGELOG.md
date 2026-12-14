@@ -2,6 +2,8 @@
 
 ## Não publicado
 
+- O [laboratório de VFX](fixtures/vfx/README.md) adiciona cinco efeitos editáveis, verificação do playback, comparação de frametime e uma folha de briefing para Nano Banana 3.
+
 - As skills de design e game feel passaram a exigir cenários prévios, comparação proporcional de alternativas e evidência temporal do feedback. O marco 1 inclui uma fixture determinística da prensa de junco.
 
 ## 0.2.0
