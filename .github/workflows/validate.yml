@@ -36,6 +36,13 @@ jobs:
           $consumer = Join-Path $env:RUNNER_TEMP 'mqdk consumidor & é'
           python scripts/public_bundle.py $bundle
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Push-Location $bundle
+          try {
+              python -m unittest discover -s tests -p test_distribution.py -v
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+              python evals/run.py
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          } finally { Pop-Location }
           Copy-Item -LiteralPath $bundle -Destination $previous -Recurse
           Add-Content -LiteralPath (Join-Path $previous '.agents/skills/mc-game-feel/SKILL.md') -Value '<!-- previous package -->'
           $ownSkill = Join-Path $consumer '.agents/skills/minecraft-modding'

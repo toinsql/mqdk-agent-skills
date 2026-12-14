@@ -1,5 +1,20 @@
 # Baseline e progresso da Art Director Edition
 
+## Fechamento da rodada inicial · 14/12/2026
+
+Candidata local **0.3.0**, oito skills. Consulte a [avaliação com métricas e limitações](avaliacao-ade.md), o [guia de arte](arte.md) e a [migração](install.md#ativar-e-migrar). A tabela resume o estado atual. As fichas e calibrações abaixo preservam as condições originais.
+
+| Marco | Evidência e limite atual |
+| --- | --- |
+| 1 · Design e game feel | Piloto da prensa revalidado no marco. Sino novo exercitado como lógica Java. Descoberta, prazer e resposta em cliente permanecem sem medição para o sino. |
+| 2 · Direção | Inventário, montagem, exportação determinística e prévia local disponíveis. Prumo exercitado até o limite do briefing. |
+| 3 · Retorno | Correção por ID, validação e aplicação sintéticas. WAITING_FOR_ART para retorno real, crítica e capturas integradas. |
+| 4 · Rigs | [Bancada e round-trip](../fixtures/rigs/EVIDENCE.md) preservados na distribuição. Pintura e habitat pendentes. |
+| 5 · VFX | [Fontes e ensaios](../fixtures/vfx/EVIDENCE.md) incluídos. Pintura de V001, medição de GPU e sincronização em servidor dedicado continuam pendentes. |
+| 6 · Áudio e UX | [Cenários MCTest](../evals/marco-6/README.md) com e sem som. Escuta prolongada, narrador e sincronização por frame continuam abertos. |
+| 7 · Integração | Dois consumidores locais, migração, coexistência, Wrapper, JAR e três GameTests. Sem instância limpa com EULA aceita para dois clientes e reentrada. |
+| 8 · Distribuição | Rodada inicial B/C encerrada no escopo técnico. Sem comparação artística real, ablação, expansão, instalação global ou publicação. |
+
 ## Baseline e reprodução
 
 | Referência | Identificador e alcance |
@@ -40,9 +55,9 @@ print(manifest["commit"], len(found), "arquivos conferidos")
 
 ## Estado inicial e histórico
 
-Há sete skills canônicas, instalador, validadores, templates, biblioteca pesquisável, laboratório visual, fixture NeoForge e harness. O perfil exercitado usa NeoForge `21.1.268`. As 13 skills Jahrome instaladas no ambiente auditado correspondiam a `22fce5ac4bb0fd5b4bbe653848350558f7e6349a` após normalização de fins de linha. Os complementos instalados de animação e VFX continuam opcionais. A biblioteca auditada tem 184 identidades e 52 visualmente observadas. Preserve seus índices, fontes e provas. [Índice](index.md) · [Verificação de arte](art-verification.md)
+Na baseline havia sete skills canônicas, instalador, validadores, templates, biblioteca pesquisável, laboratório visual, fixture NeoForge e harness. O perfil exercitado usa NeoForge `21.1.268`. As 13 skills Jahrome instaladas no ambiente auditado correspondiam a `22fce5ac4bb0fd5b4bbe653848350558f7e6349a` após normalização de fins de linha. Os complementos instalados de animação e VFX continuam opcionais. A biblioteca auditada tem 184 identidades e 52 visualmente observadas. Preserve seus índices, fontes e provas. [Índice](index.md) · [Verificação de arte](art-verification.md)
 
-Use a documentação histórica para revalidar somente as capacidades afetadas. As execuções já registradas incluem 44 testes de ferramentas, 8 casos de roteamento, 3 GameTests de base e 4 do piloto, a distribuição em pasta local, e provas em cliente de prensa, efeitos e rig. A produção parou no gate de EULA. O benchmark de calibração obteve 3/3 GameTests em B, C e D com maior custo de entrada em D. A rota econômica posterior aguarda nova medição. O comparativo A/B/C anterior continua documentado com seu alcance original. A rodada principal B/C/D e a demonstração de ganho criativo desta edição aguardam tarefas inéditas. [Histórico criativo](creative-upgrade.md) · [Provas externas](external-verification.md) · [Benchmark anterior](benchmark-1.21.1.md) · [Harness](../evals/README.md)
+Use a documentação histórica para revalidar somente as capacidades afetadas. As execuções já registradas incluem 44 testes de ferramentas, 8 casos de roteamento, 3 GameTests de base e 4 do piloto, a distribuição em pasta local, e provas em cliente de prensa, efeitos e rig. A produção parou no gate de EULA. O benchmark de calibração obteve 3/3 GameTests em B, C e D com maior custo de entrada em D. A rota econômica posterior aguarda nova medição. O comparativo A/B/C anterior continua documentado com seu alcance original. A rodada inicial desta edição tem nomenclatura e escopo próprios, registrados na avaliação acima. [Histórico criativo](creative-upgrade.md) · [Provas externas](external-verification.md) · [Benchmark anterior](benchmark-1.21.1.md) · [Harness](../evals/README.md)
 
 O conteúdo integral dos planos anteriores permanece acessível via `git show d4edf01f0f6e8ea382a1d37444b600ac52b1e51b:docs/UPGRADE_PROGRESS.md` e `git show d4edf01f0f6e8ea382a1d37444b600ac52b1e51b:docs/CREATIVE_QUALITY_UPGRADE.md`. O mapeamento das etapas antigas é 1 → 1, 2 → 5, 3 → 4, 4 → 2 e 3, 5 → 6, 6 → 7 e 7 → 8. Os marcos 4 e 5 também consomem os novos contratos de raster.
 
@@ -127,7 +142,11 @@ O conteúdo integral dos planos anteriores permanece acessível via `git show d4
 
 ## Marco 8 — Benchmark e distribuição
 
-- **Estado e revalidação.** Calibração e instalação pública local com sete skills herdadas. Revalide o caminho alterado. O exportador codifica a contagem sete. A comparação inédita da edição, o custo manual/API e a compatibilidade da nova skill estão pendentes.
+### Ficha inicial e correspondência de braços
+
+O relatório desta rodada usa A/B/C para Jahrome, Jahrome com baseline e Jahrome com a candidata. Correspondem a B/C/D da ficha original quanto às skills. A etapa de pintura ficou pendente.
+
+- **Estado e revalidação.** Calibração e instalação pública local com sete skills herdadas. Revalide o caminho alterado. A referência histórica precede a oitava skill. A comparação inédita da edição, o custo manual/API e a compatibilidade da nova skill estão pendentes.
 - **Arquivos e dependências.** Depois dos gates do marco 7, use [README de avaliações](../evals/README.md), [rubrica](../evals/rubric.md), [benchmark.py](../evals/benchmark.py), [grade_benchmark.py](../evals/grade_benchmark.py), [benchmark_summary.py](../evals/benchmark_summary.py), [cases.json](../evals/cases.json), [public_bundle.py](../scripts/public_bundle.py), [skills.py](../scripts/skills.py) e [test_distribution.py](../tests/test_distribution.py). Distribua o conjunto canônico exato previsto de oito e preserve a leitura de manifestos históricos de sete. Não misture a nova tarefa com o histórico congelado.
 - **Saída.** Primeiro valide descoberta, roteamento, exports, hashes, replay, política raster e instalação em pasta isolada. Compare B com Jahrome, C com Jahrome e base MQDK e D com Jahrome e candidato. Congele variante, modelo, ferramentas, orçamento, seed e cena. Ofereça acesso equivalente ao artista aos três braços quando o teste depender dele. Registre modo manual e API em coortes distintas, tokens e intervenções de forma explícita. Preserve JAR entregue, rebuild e prova de jogo. Avalie às cegas com rubrica congelada. Inspecione o pacote público e prove instalação, atualização e remoção sem amostras privadas e sem tocar instalações globais.
 - **Risco e orçamento.** Controle vazamento, viés de revisão, contenção da máquina e amostra pequena. Comece com uma tarefa inédita e um turno B/C/D de até 360 s por braço após o gate barato. Expanda apenas se a decisão justificar, até duas tarefas inéditas com duas repetições pareadas e até 720 s por turno. Uma falha de infraestrutura autoriza repetir a rodada pareada invalidada. Reporte ganhos no alcance da prova. Se houver mudança após ver resultados, use nova tarefa para medir seu efeito.

@@ -6,7 +6,7 @@ from fractions import Fraction
 from itertools import combinations
 from pathlib import Path
 
-from art_manifest import check_schema, contained, read_json, require, resource_path
+from art_manifest import check_schema, contained, overlaps, read_json, require, resource_path
 from art_return_pixels import alpha_shape, difference
 
 SCHEMA = Path(__file__).resolve().parents[1] / "references/return-bindings.schema.json"
@@ -17,10 +17,6 @@ def resource(name):
     match = RESOURCE.search(name)
     require(match, f"Expected a Minecraft asset path: {name}")
     return match.start() + (1 if match[0].startswith("/") else 0)
-
-
-def overlaps(a, b):
-    return max(a[0], b[0]) < min(a[2], b[2]) and max(a[1], b[1]) < min(a[3], b[3])
 
 
 def bindings(path, assets):

@@ -16,14 +16,14 @@ ROOT_FILES = {
 }
 ROOT_DIRS = {
     ".github/workflows", "docs", "evals", "fixtures/neoforge-1.21.1",
-    "fixtures/visual-lab-1.21.1", "fixtures/art-pack", "scripts", "tests",
+    "fixtures/visual-lab-1.21.1", "fixtures/art-pack", "fixtures/rigs", "fixtures/vfx", "scripts", "tests",
 }
 LOCAL_DIRS = {".git", ".gradle", ".mqdk", ".mqdk-work", ".venv", "__pycache__", "build", "run"}
 
 
 def bundle_files():
     result = subprocess.check_output(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
+        ["git", "ls-files", "-z", "--cached"], cwd=ROOT,
     )
     directories = ROOT_DIRS | {f".agents/skills/{name}" for name in NAMES}
     files = []
@@ -44,6 +44,7 @@ def bundle_files():
     required = {Path(name) for name in ROOT_FILES} | {
         Path("scripts/skills.py"), Path("scripts/public_bundle.py"), Path("fixtures/art-pack/plan.json"),
         Path(".agents/skills/mc-art-orchestrator/scripts/art_pack.py"),
+        Path("fixtures/rigs/README.md"), Path("fixtures/vfx/README.md"),
         *(SOURCE.relative_to(ROOT) / name / "SKILL.md" for name in NAMES),
         *(Path(f"fixtures/{name}/gradle/wrapper/gradle-wrapper.jar")
           for name in ("neoforge-1.21.1", "visual-lab-1.21.1")),

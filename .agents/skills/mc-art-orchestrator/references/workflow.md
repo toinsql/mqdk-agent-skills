@@ -16,6 +16,8 @@ Abra `ENVIO-MANUAL.md` no pacote gerado. Ele lista prompt, máscara, base e toda
 
 ## Autoria do plano
 
+Declare as relações de modelo para atlas com `texture` e de variante para controle com `state`. Estados de UI compartilham família, tela e elemento. Reserve um destino por PNG criado. Para editar um atlas compartilhado, indique o mesmo caminho de origem e destino e recortes nativos disjuntos por ID. A validação antecipa conflitos antes do envio. A conferência de UV e hitbox ainda depende dos arquivos do consumidor.
+
 Copie o [exemplo integrado](../../../../fixtures/art-pack/plan.json) e ajuste caminhos e IDs. Caminhos de operação são relativos a `--root`. Dê a cada ID o mesmo significado em revisões sucessivas. Declare destino, localizador técnico e se o caminho é proposto. O campo `source` alimenta EDIT e pode usar um recorte explícito de atlas; REMOVE fica no inventário e ausente das folhas. KEEP integra a máscara preta e pode mostrar uma base autorizada. Diferencie dimensão final e densidade no espaço de destino. Declare exceções de densidade de GUI com a razão de projeto.
 
 O manifesto editável segue `manifest.schema.json`. O manifesto derivado segue `package.schema.json` e inclui o plano em `plan`, o resultado em `pages[].slots`, a proveniência em `reference_evidence` e o tamanho e SHA-256 em `files`. Use `summary_pt` por asset e `objective_pt` por layout para redigir o relatório em português enquanto os campos técnicos alimentam o prompt em inglês. As arestas em `plan.relations` representam vínculos muitos-para-muitos. O mapa textual e Mermaid vêm das mesmas arestas.

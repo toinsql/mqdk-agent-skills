@@ -1,6 +1,9 @@
 # Changelog
 
-## Não publicado
+## 0.3.0 · Art Director Edition (candidata local)
+
+- A distribuição inclui os fixtures de rigs e VFX e restringe a seleção aos caminhos rastreados e às oito skills canônicas. O instalador aceita a migração de sete e atualiza a versão mesmo quando os bytes das skills coincidem.
+- A validação do manifesto rejeita destinos raster concorrentes e estados ligados a outro controle antes da pintura. Recortes disjuntos no mesmo atlas EDIT continuam permitidos. [Avaliação e limites](docs/avaliacao-ade.md)
 
 - A [prensa do marco 6](evals/marco-6/README.md) ganha variação de pitch na trava, previsão de rendimento, espera pelo servidor e prova posicional. As skills incluem jornada de UX e medição do pico decodificado.
 

@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / ".agents" / "skills"
-NAMES = tuple(sorted(path.name for path in SOURCE.iterdir() if (path / "SKILL.md").is_file()))
+NAMES = ("mc-art-direction", "mc-art-orchestrator", "mc-asset-craft", "mc-game-design",
+         "mc-game-feel", "mc-knowledge-evolution", "mc-quality-assurance", "mc-quality-orchestrator")
 USER_SKILLS = Path.home() / ".agents" / "skills"
 MANIFEST = ".mqdk-installed.json"
 
@@ -67,6 +68,8 @@ def build_plan(root, mode):
                 raise ValueError(f"locally modified skill: {directory}")
         if mode in ("install", "update"):
             desired[name] = fingerprint(SOURCE / name)
+            if "SKILL.md" not in desired[name]:
+                raise ValueError(f"missing SKILL.md in {name}")
     return managed, desired
 
 
@@ -117,8 +120,10 @@ def apply(root, managed, desired):
     changed = [name for name in sorted(managed.keys() | desired.keys())
                if managed.get(name) != desired.get(name) or
                (name in desired and not (root / name).is_dir())]
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if desired else None
     if not changed:
-        return 0
+        if not desired or json.loads((root / MANIFEST).read_text(encoding="utf-8")).get("version") == version:
+            return 0
     # Stage and back up on the same volume. The old manifest remains valid until commit.
     staging = Path(tempfile.mkdtemp(prefix=".mqdk-stage-", dir=root.parent))
     moved = []
@@ -133,7 +138,7 @@ def apply(root, managed, desired):
         manifest = staging / MANIFEST
         if desired:
             manifest.write_text(json.dumps({
-                "owner": "mqdk", "format": 1, "version": (ROOT / "VERSION").read_text().strip(),
+                "owner": "mqdk", "format": 1, "version": version,
                 "skills": desired,
             }, indent=2) + "\n", encoding="utf-8")
         for name in changed:

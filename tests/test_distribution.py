@@ -1,5 +1,6 @@
 import copy
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -25,8 +26,41 @@ evals = import_script("evals", ROOT / "evals/run.py")
 
 class DistributionTests(unittest.TestCase):
     def cli(self, *args):
+        project = Path(args[args.index("--project") + 1])
         return subprocess.run([sys.executable, str(ROOT / "scripts/skills.py"), *map(str, args)],
+                              env={**os.environ, "HOME": str(project / "home"), "USERPROFILE": str(project / "home")},
                               capture_output=True, encoding="utf-8", timeout=30)
+
+    def test_seven_to_eight_and_version_only_upgrade(self):
+        self.assertEqual(len(install.NAMES), 8)
+        with tempfile.TemporaryDirectory() as folder:
+            project = Path(folder)
+            root = project / ".agents/skills"
+            root.mkdir(parents=True)
+            old = {name: install.fingerprint(install.SOURCE / name)
+                   for name in install.NAMES if name != "mc-art-orchestrator"}
+            install.apply(root, {}, old)
+            self.assertEqual(len(install.read_manifest(root)), 7)
+            self.assertEqual(self.cli("update", "--project", project).returncode, 0)
+            manifest = root / install.MANIFEST
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertEqual(set(data["skills"]), set(install.NAMES))
+            data["version"] = "0.2.0"
+            manifest.write_text(json.dumps(data), encoding="utf-8")
+            self.assertEqual(self.cli("update", "--project", project).returncode, 0)
+            self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))["version"],
+                             (ROOT / "VERSION").read_text().strip())
+
+    def test_schema_documents_and_local_links(self):
+        from jsonschema.validators import validator_for
+        for path in install.SOURCE.rglob("*.schema.json"):
+            schema = json.loads(path.read_text(encoding="utf-8"))
+            validator_for(schema).check_schema(schema)
+        for base in [ROOT / "docs", install.SOURCE, ROOT / "fixtures", ROOT / "evals"]:
+            for path in base.rglob("*.md"):
+                for raw in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
+                    if "://" not in raw and not raw.startswith("#"):
+                        self.assertTrue((path.parent / raw.split("#")[0]).exists(), f"{path}: {raw}")
 
     def test_install_and_remove_preserve_other_skills(self):
         with tempfile.TemporaryDirectory(prefix="mqdk test é ") as folder:

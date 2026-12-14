@@ -39,6 +39,31 @@ class ArtPackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Incompatible texture relation"):
             validate_manifest(self.plan)
 
+    def test_preflight_conflicting_files_and_unrelated_control(self):
+        assets = {asset["id"]: asset for asset in self.plan["assets"]}
+        edge = next(e for e in self.plan["relations"] if e["role"] == "state")
+        edge["to"] = "U001"
+        with self.assertRaisesRegex(ValueError, "different control"):
+            validate_manifest(self.plan)
+        edge["to"] = "U002"
+        assets["U005"]["destination"]["path"] = assets["U003"]["destination"]["path"].upper()
+        with self.assertRaisesRegex(ValueError, "duplicate raster destination"):
+            validate_manifest(self.plan)
+
+    def test_mixed_family_with_adjacent_button_crops(self):
+        assets = {asset["id"]: asset for asset in self.plan["assets"]}
+        atlas = "assets/pendulum/textures/gui/fold.png"
+        for i, key in enumerate(("U002", "U003", "U004", "U005")):
+            button = assets[key]
+            button["destination"]["path"] = atlas
+            button["raster"]["native"] = [20, 12]
+            button.update(action="EDIT", source={"path": atlas, "authorized_for_handoff": True,
+                                                 "rect": [20*i, 0, 20*i+20, 12]})
+        validate_manifest(self.plan)
+        assets["U005"]["source"]["rect"] = [59, 0, 79, 12]
+        with self.assertRaisesRegex(ValueError, "duplicate raster destination"):
+            validate_manifest(self.plan)
+
     def test_density_exception_and_uv_bounds(self):
         ui = next(row for row in self.plan["assets"] if row["id"] == "U004")
         ui["raster"]["density"]["value"] = 2
@@ -71,6 +96,7 @@ class ArtPackTests(unittest.TestCase):
         for index in range(1, 66):
             item = copy.deepcopy(create)
             item["id"] = f"I{index:03}"
+            item["destination"]["path"] = f"textures/item/page_{index}.png"
             self.plan["assets"].append(item)
         pages = plan_pages(validate_manifest(self.plan))
         self.assertEqual([len(page["slots"]) for page in pages], [64, 1])

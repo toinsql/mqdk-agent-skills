@@ -2,6 +2,7 @@
 
 | Buscar | Abrir |
 | --- | --- |
+| Art Director Edition, migração, pacote para ChatGPT | [Ativação](install.md#ativar-e-migrar), [fluxo manual](arte.md), [comparação](avaliacao-ade.md) |
 | Marco 5, composição, Photon e Effekseer | [Partitura](../.agents/skills/mc-game-feel/references/vfx.md), [matriz técnica](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/vfx.md) e [laboratório](../fixtures/vfx/README.md) |
 | Marco 4, rig editável, máscara por face e animação nativa | [Exemplos e comandos](../fixtures/rigs/README.md), [contrato](../.agents/skills/mc-asset-craft/references/rigs.md) |
 | Requisitos, escopo, Definition of Done | [Orquestração](../.agents/skills/mc-quality-orchestrator/SKILL.md) |

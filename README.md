@@ -2,6 +2,12 @@
 
 MQDK é um pacote de oito Agent Skills para desenvolver e revisar mods Minecraft. O perfil de implementação é Minecraft Java 1.21.1, NeoForge 21.1.x, Java 21, Mojang Official Mappings e Gradle Wrapper. A direção padrão é Vanilla+. Conceitos de design, arte e game feel servem a outros perfis.
 
+## Art Director Edition · 0.3.0
+
+[Ativação e migração de sete para oito skills](docs/install.md#ativar-e-migrar) · [Guia manual, ChatGPT e API](docs/arte.md) · [Avaliação e limites](docs/avaliacao-ade.md)
+
+A edição prepara e verifica lotes de arte. A demonstração de retorno usa pixels sintéticos. A qualidade de pintura pelo Nano Banana 3 continua sem medição.
+
 ## Comece pelo Codex
 
 Abra este repositório no Codex e invoque `$mc-quality-orchestrator` para uma entrega de ponta a ponta, ou selecione uma skill específica. Para aplicar o kit a outro repositório, veja [instalação, atualização e remoção](docs/install.md).
@@ -24,7 +30,7 @@ uv run --no-project python evals/run.py
 uv run --no-project python evals/run.py discover --codex (Get-Command codex.exe).Source
 ```
 
-Python 3.11+ é suficiente para instalação, avaliação e QA básico. As ferramentas de imagem requerem Pillow. O subprocesso de descoberta requer Codex CLI, as validações do Minecraft requerem JDK 21 e as integrações opcionais usam Node 22+. É possível usar Python em ambiente virtual no lugar de `uv`.
+Python 3.11+ é suficiente para instalação, avaliação e QA básico. O fluxo de arte usa Pillow e jsonschema. No consumidor, use `uv run --no-project --with pillow --with jsonschema python` antes do caminho do script. O subprocesso de descoberta requer Codex CLI, as validações do Minecraft requerem JDK 21 e as integrações opcionais usam Node 22+. É possível usar Python em ambiente virtual no lugar de `uv`.
 
 ## Prova em Minecraft
 
