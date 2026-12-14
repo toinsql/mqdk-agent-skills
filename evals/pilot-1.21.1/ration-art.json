@@ -1,0 +1,26 @@
+{
+  "seed": 617,
+  "requireMods": ["mqdkbench", "mctest"],
+  "steps": [
+    {"id":"size","method":"window.resize","params":{"width":960,"height":540}},
+    {"id":"time","method":"command","params":{"command":"time set 1800"}},
+    {"id":"day","method":"command","params":{"command":"gamerule doDaylightCycle false"}},
+    {"id":"weather","method":"command","params":{"command":"weather clear 1000000"}},
+    {"id":"pad","method":"command","params":{"command":"fill -6 79 -6 6 79 8 minecraft:grass_block"}},
+    {"id":"campfire","method":"command","params":{"command":"setblock 0 80 4 minecraft:campfire"}},
+    {"id":"camera","method":"command","params":{"command":"tp @s 0.5 80 1.1 0 18"}},
+    {"id":"bread","method":"command","params":{"command":"item replace entity @s hotbar.0 with minecraft:bread"}},
+    {"id":"dough","method":"command","params":{"command":"item replace entity @s hotbar.1 with mqdkbench:trail_dough"}},
+    {"id":"ration","method":"command","params":{"command":"item replace entity @s hotbar.2 with mqdkbench:camp_ration"}},
+    {"id":"cookie","method":"command","params":{"command":"item replace entity @s hotbar.3 with minecraft:cookie"}},
+    {"id":"hand","method":"selectSlot","params":{"slot":2},"expect":[{"path":"/item/item","equals":"mqdkbench:camp_ration"}]},
+    {"id":"food-hand","method":"screenshot"},
+    {"id":"inventory","method":"keybind","params":{"name":"key.inventory"},"delayMs":350},
+    {"id":"food-inventory","method":"screenshot"},
+    {"id":"close","method":"closeScreen"},
+    {"id":"drop-dough","method":"command","params":{"command":"summon minecraft:item -0.05 80.7 2.8 {NoGravity:1b,PickupDelay:32767s,Item:{id:'mqdkbench:trail_dough',count:1}}"}},
+    {"id":"drop-ration","method":"command","params":{"command":"summon minecraft:item 0.65 80.7 2.8 {NoGravity:1b,PickupDelay:32767s,Item:{id:'mqdkbench:camp_ration',count:1}}"}},
+    {"id":"drop-bread","method":"command","params":{"command":"summon minecraft:item 1.35 80.7 2.8 {NoGravity:1b,PickupDelay:32767s,Item:{id:'minecraft:bread',count:1}}"}},
+    {"id":"food-drop","method":"screenshot","delayMs":300}
+  ]
+}

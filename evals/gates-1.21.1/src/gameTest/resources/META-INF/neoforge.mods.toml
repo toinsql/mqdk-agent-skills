@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="mqdkbench_tests"
+version="1.0.0"
+displayName="MQDK Benchmark Gates"
+[[dependencies.mqdkbench_tests]]
+modId="mqdkbench"
+type="required"
+versionRange="[1.0.0]"
+ordering="AFTER"
+side="BOTH"

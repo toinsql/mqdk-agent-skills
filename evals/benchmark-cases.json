@@ -1,0 +1,30 @@
+{
+  "development": [
+    {"id":"alloy","brief":"Crie um item de metal com textura original 16 × 16 e receita de bancada. No inventário compare a silhueta a ferro e cobre."},
+    {"id":"masonry","brief":"Crie bloco, laje e escada do mesmo material, com cortador de pedras e loot após mineração. Verifique continuidade de textura e orientação."},
+    {"id":"meal","brief":"Crie alimento com ingrediente colhível e preparo na fogueira. Avalie o primeiro preparo e o custo de repeti-lo em survival."},
+    {"id":"machine","brief":"Crie máquina com BlockEntity, slots, barra de progresso e ação C2S validada. Verifique saída bloqueada, dois observadores e reabertura."},
+    {"id":"crop","brief":"Crie planta com semente, todos os estágios visíveis, crescimento por random tick e replantio depois da colheita."},
+    {"id":"animal","brief":"Crie animal pequeno com navegação, atração por alimento, textura original e animação de caminhada. Capture a mesma pose em tempos diferentes."},
+    {"id":"tool","brief":"Crie ferramenta reparável com efeito funcional, custo de durabilidade e feedback no servidor. Cubra o alvo inválido."},
+    {"id":"ruin","brief":"Crie ruína natural explorável com pista visual e recompensa limitada. Valide dois mundos de seed fixa e a colocação do template."},
+    {"id":"stride","brief":"Crie movimento curto com recarga, iniciado no cliente e limitado pelo servidor. Teste em solo, no ar e durante recarga."},
+    {"id":"progression","brief":"Crie progressão em três marcos com descoberta, entrada e recompensa. Verifique custo total no primeiro ciclo e no ciclo repetido."},
+    {"id":"signal","brief":"Crie feedback visual e sonoro original para sucesso de interação. Capture quadros e confira que a falha não dispara o feedback."},
+    {"id":"linked","brief":"Integre as mecânicas em um mod jogável a partir de recursos básicos de survival. Inclua caminho de descoberta, recompensa e saída para o loop vanilla."}
+  ],
+  "holdout": [
+    {
+      "id":"waymark",
+      "gate":{"source":"gates-1.21.1/holdout/WaymarkGate.java","tests":3},
+      "prompt":"No MDK existente, implemente a marca de trilha mqdkbench:waymark. É um item original, stack de até um, com textura Vanilla+ 16 × 16 e nome pt_br/en_us. Craft por um cobre e um carvão. Registre o DataComponent INTEGER persistente e sincronizado mqdkbench:stamps, inicialmente 0. Use no ar com o item na mão principal. O servidor incrementa até 3 e há um cooldown de 10 ticks após cada sucesso. A quarta tentativa mantém 3. Examine as assinaturas no Minecraft 1.21.1/NeoForge 21.1.268. Compile com .\\gradlew.bat --offline build. Preserve os pins e não instale dependências novas. Entregue código, recursos, o que verificou e limitações.",
+      "resources":["assets/mqdkbench/textures/item/waymark.png","assets/mqdkbench/models/item/waymark.json","data/mqdkbench/recipe/waymark.json","assets/mqdkbench/lang/en_us.json","assets/mqdkbench/lang/pt_br.json"]
+    },
+    {
+      "id":"camp-ration",
+      "gate":{"source":"gates-1.21.1/holdout/CampRationGate.java","tests":2,"datagen":true},
+      "prompt":"No MDK existente, implemente um alimento Vanilla+ chamado ração tostada. Uma receita shapeless de duas unidades de trigo e uma cenoura dá duas mqdkbench:trail_dough. A massa não é comestível e em 300 ticks de fogueira rende uma mqdkbench:camp_ration. A ração restaura 4 de fome, sem poder comer quando saciado. Crie ambas as texturas originais 16 × 16 e nomes pt_br/en_us. Use um provider real de datagen 1.21.1 para as duas receitas, rode .\\gradlew.bat --offline runData build e inclua os arquivos gerados. Preserve Minecraft 1.21.1, NeoForge 21.1.268 e Java 21, sem dependências novas. Entregue código, recursos e o que verificou.",
+      "resources":["assets/mqdkbench/textures/item/trail_dough.png","assets/mqdkbench/textures/item/camp_ration.png","assets/mqdkbench/models/item/trail_dough.json","assets/mqdkbench/models/item/camp_ration.json","data/mqdkbench/recipe/trail_dough.json","data/mqdkbench/recipe/camp_ration.json","assets/mqdkbench/lang/en_us.json","assets/mqdkbench/lang/pt_br.json"]
+    }
+  ]
+}

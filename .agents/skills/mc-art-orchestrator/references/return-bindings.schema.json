@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "uv": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "padding": {"type": "integer", "minimum": 0, "maximum": 32},
+          "mipmap_levels": {"type": "integer", "minimum": 0, "maximum": 8},
+          "overlays": {"type": "string", "minLength": 1},
+          "faces": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "element": {"type": "integer", "minimum": 0},
+                "direction": {"enum": ["north", "south", "east", "west", "up", "down"]},
+                "rotation": {"enum": [0, 90, 180, 270]},
+                "flip_x": {"type": "boolean"},
+                "flip_y": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "target_size": {"$ref": "#/$defs/size"},
+          "screen_size": {"$ref": "#/$defs/size"},
+          "hitbox": {
+            "type": "array", "minItems": 4, "maxItems": 4,
+            "items": {"type": "integer", "minimum": 0}
+          },
+          "variable_footprint": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "animation": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["frame_size", "order"],
+        "properties": {
+          "frame_size": {"$ref": "#/$defs/size"},
+          "order": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset", "path", "expected_sha256", "json", "reason"],
+        "properties": {
+          "asset": {"type": "string"},
+          "path": {"type": "string"},
+          "expected_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+          "json": {"type": "object", "minProperties": 1},
+          "reason": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "size": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "integer", "minimum": 1}
+    }
+  }
+}

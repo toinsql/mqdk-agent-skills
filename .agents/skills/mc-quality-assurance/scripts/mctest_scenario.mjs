@@ -9,10 +9,10 @@ import { isDeepStrictEqual } from 'node:util';
 import { mctestRequest } from './adapters.mjs';
 
 const methods = new Set(['status', 'snapshot', 'player', 'block', 'entities', 'screenshot',
-  'command', 'window.resize', 'time.step', 'time.status', 'key', 'click', 'look', 'teleport',
+  'command', 'window.resize', 'time.step', 'time.status', 'key', 'click', 'clickWidget', 'look', 'teleport',
   'keybind', 'selectSlot', 'closeScreen', 'reloadResources', 'clickSlot', 'useOn', 'useItem', 'breakBlock',
   'world.reopen', 'quickMoveItem']);
-const mutating = new Set(['command', 'window.resize', 'time.step', 'key', 'click', 'look', 'teleport',
+const mutating = new Set(['command', 'window.resize', 'time.step', 'key', 'click', 'clickWidget', 'look', 'teleport',
   'keybind', 'selectSlot', 'closeScreen', 'reloadResources', 'clickSlot', 'useOn', 'useItem', 'breakBlock',
   'world.reopen', 'quickMoveItem']);
 
@@ -97,17 +97,23 @@ async function artifactFiles(gameDir, rule) {
 }
 
 async function collectArtifact(gameDir, output, previous, rule) {
+  const names = rule.files ?? [];
+  if (!Array.isArray(names) || names.some(name => typeof name !== 'string' ||
+    !/^[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(name) || !name.endsWith(rule.suffix))) {
+    throw new Error('Expected simple artifact names matching ' + rule.suffix);
+  }
   for (let i = 0; i < 24; i++) {
     const files = await artifactFiles(gameDir, rule);
     const additions = files.filter(file => file.bytes > 0 &&
       !previous.some(old => old.path === file.path && old.changed === file.changed && old.bytes === file.bytes));
-    if (additions.length) {
-      for (const item of additions) await copyFile(item.path, resolve(output, basename(item.path)));
-      return additions;
+    if (additions.length && names.every(name => additions.some(item => basename(item.path) === name))) {
+      const selected = names.length ? additions.filter(item => names.includes(basename(item.path))) : additions;
+      for (const item of selected) await copyFile(item.path, resolve(output, basename(item.path)));
+      return selected;
     }
     await delay(500);
   }
-  throw new Error('No new ' + rule.suffix + ' artifact in ' + rule.directory);
+  throw new Error('Missing new artifact(s) in ' + rule.directory + ': ' + (names.join(', ') || rule.suffix));
 }
 
 async function ready(request, gameDir, seconds) {
@@ -134,6 +140,22 @@ async function ready(request, gameDir, seconds) {
   throw new Error('Timed out waiting for a ready client: ' + reason);
 }
 
+async function waitForSnapshot(request, step, params) {
+  const deadline = Date.now() + step.expectWithinMs;
+  let result = await request('snapshot', params, step.expectWithinMs);
+  while (Date.now() < deadline) {
+    try {
+      for (const rule of step.expect) expect(result, rule);
+      break;
+    } catch {
+      if (deadline - Date.now() <= 150) break;
+      await delay(150);
+      result = await request('snapshot', params, Math.max(1, deadline - Date.now()));
+    }
+  }
+  return result;
+}
+
 export async function run(options, beforeStep) {
   const gameDir = await realpath(options['game-dir']);
   const output = resolve(options.out);
@@ -146,6 +168,11 @@ export async function run(options, beforeStep) {
   for (const step of config.steps) {
     if (!/^[a-z0-9-]{1,60}$/.test(step.id) || !methods.has(step.method) || ids.has(step.id)) {
       throw new Error('Duplicate id or unsupported scenario step: ' + step.id);
+    }
+    if (step.expectWithinMs !== undefined && (step.method !== 'snapshot' ||
+      !Number.isSafeInteger(step.expectWithinMs) || step.expectWithinMs < 1 ||
+      step.expectWithinMs > 10000 || !Array.isArray(step.expect) || !step.expect.length)) {
+      throw new Error('expectWithinMs requires a snapshot, assertions and a 1–10000 ms window');
     }
     ids.add(step.id);
   }
@@ -200,6 +227,8 @@ export async function run(options, beforeStep) {
         }
       } else if (step.method === 'quickMoveItem') {
         result = await quickMoveItem(request, params);
+      } else if (step.expectWithinMs) {
+        result = await waitForSnapshot(request, step, params);
       } else {
         result = await request(step.method, params, step.method === 'reloadResources' ? 60000 : 12000);
       }

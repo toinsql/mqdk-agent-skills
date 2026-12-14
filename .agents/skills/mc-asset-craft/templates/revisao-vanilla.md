@@ -1,6 +1,8 @@
-# Aprovação Vanilla+ de texturas
+# Aprovação de texturas em jogo
 
 Preencha durante o trabalho e atualize após a última edição. Cada PNG novo ou modificado entra em uma família com duas âncoras locais do Minecraft 1.21.1 e uma referência da [biblioteca](../../mc-art-direction/references/biblioteca/README.md). Uma família pode compartilhar capturas quando elas mostram os seus membros em escala suficiente para julgá-los.
+
+Use Vanilla+ por padrão. Quando o usuário indicar outra direção, preencha `direction` com a intenção do briefing. Use as âncoras da instalação para escala, leitura e contexto e julgue `fit` pela direção escolhida.
 
 Reabra a revisão quando o resultado em jogo mudar por UV, modelo, tint, animação ou composição de interface. Aplique a mesma rubrica à apresentação e confira também quais PNGs a mudança afeta.
 
