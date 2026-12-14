@@ -2,10 +2,12 @@
 
 import argparse
 import io
+import os
 import re
 import shutil
 import sys
 import tempfile
+import time
 import zipfile
 from contextlib import contextmanager
 from decimal import Decimal
@@ -23,9 +25,21 @@ PACKAGE_SCHEMA = SCHEMA.with_name("package.schema.json")
 COORDINATES = "upper-left x,y; half-open [left, top, right, bottom] in physical pixels unless marked native"
 REVIEW_GUIDE = """# Direção e revisão em ChatGPT
 
-Anexe manifest.json, art-bible.md, correspondencias.md, o brief do lote, TARGET, MASK e as REF úteis.
-Para crítica, anexe também o PNG original devolvido. Você atua como diretor e crítico.
-Leia inventário, relações, cenas e critérios. Inspecione as imagens que estiverem acessíveis.
+Use `ENVIO-MANUAL.md` para preparar a geração. Para cada lote, mantenha juntos o brief, `prompt.txt`,
+`TARGET.png`, `MASK.png`, `PREVIEW.png` e todas as folhas de referência autorizadas da lista.
+O ChatGPT organiza o pacote e faz a direção e a crítica. Você faz os uploads, primeiro dos anexos
+ao Nano Banana 3 e depois dos PNGs originais no ChatGPT.
+
+## Mensagem para colar com o upload do retorno
+
+> Anexei os PNGs originais que baixei do Nano Banana 3. Retome a revisão por lote usando o manifesto
+> deste pacote. Os PNGs devem ter fundo transparente real. Confira nome, canvas, grade, transparência,
+> IDs e regiões protegidas antes de avaliar os sprites. Use as folhas de referência e as vistas técnicas
+> do lote para a crítica por ID e devolva as correções necessárias com máscara e prompt.
+
+Mantenha o ZIP ou a pasta original do pacote disponível na conversa. Se precisar retomar em outro chat,
+anexe `manifest.json`, `art-bible.md`, `correspondencias.md`, as folhas do lote e os PNGs originais.
+Leia inventário, relações, cenas e critérios. Inspecione as imagens disponíveis.
 Use links e observações para fontes locais indisponíveis e indique a evidência que falta.
 Para cada ID, informe decisão (aprovar, revisar, pendente), defeito observado, área nativa,
 efeito no jogo, pixels ou regiões a preservar e qual referência orienta a correção.
@@ -48,8 +62,16 @@ def staged(destination):
         stage = Path(temporary) / "package"
         stage.mkdir()
         yield stage
-        require(not destination.exists(), f"Output already exists: {destination}")
-        stage.rename(destination)
+        for attempt in range(6):
+            require(not destination.exists(), f"Output already exists: {destination}")
+            try:
+                stage.rename(destination)
+                break
+            except PermissionError:
+                if os.name != "nt" or attempt == 5:
+                    raise
+                # Windows can briefly hold newly written images during scanning.
+                time.sleep(0.05 * (attempt + 1))
 
 
 def file_records(folder):
@@ -66,14 +88,39 @@ def handoff(page):
     lines = [f"# Envio manual · {page['id']}", ""]
     if not page["actionable"]:
         return "\n".join([*lines, "Lote para inspeção. Todos os slots desta página estão protegidos."])
-    lines.extend(["1. Confirme Nano Banana 3 e as dimensões de exportação na interface disponível. O fluxo manual usa arquivos.",
-                  "2. Cole `prompt.txt` e anexe individualmente os arquivos desta lista.", "",
+    lines.extend(["1. Abra o Nano Banana 3 e confirme as dimensões de exportação. Se a interface oferecer "
+                  "uma opção de fundo transparente, ative-a.",
+                  "2. Cole `prompt.txt` e anexe todos os arquivos desta lista.", "",
                   *[f"   - `{name}`" for name in items], "",
                   "   TARGET é a base. MASK indica o que pode mudar. REF contém referências. PREVIEW é para inspeção.",
-                  "   Se a interface limitar anexos, conserve base e máscara e leve as referências por princípio no prompt.",
-                  f"3. Baixe o PNG original e devolva com o nome `{page['return']}`. Preserve os bytes recebidos.",
-                  "4. Entregue o PNG junto do manifesto desta revisão. Controle PNG, tamanho, alpha, posição, grade e regiões "
-                  "protegidas antes de validar os crops por ID."])
+                  "   Se a interface limitar os anexos, prepare lotes menores antes de enviar.",
+                  f"3. Baixe o PNG RGBA original com fundo transparente e dê ao arquivo o nome `{page['return']}`.",
+                  "4. Faça upload desse PNG no ChatGPT. Use o manifesto desta revisão para verificar tamanho, "
+                  "alpha, posições, grade e regiões protegidas."])
+    return "\n".join(lines)
+
+
+def manual_index(plan, pages):
+    lines = [f"# Envio manual ao Nano Banana 3 · {plan['project']} / {plan['revision']}", "",
+             "O ChatGPT reuniu os briefs, folhas de produção, máscaras e referências por lote.",
+             "Você faz os uploads. Abra o prompt de cada lote e anexe os arquivos listados no Nano Banana 3.",
+             "Baixe cada PNG original com fundo transparente. Dê ao arquivo o nome de retorno indicado.",
+             "Faça upload dos PNGs no ChatGPT para retomar a revisão. [Mensagem para colar com o upload](CHATGPT.md)", "",
+             "## Lotes prontos para envio"]
+    for page in pages:
+        if not page["actionable"]:
+            continue
+        folder = page["path"]
+        w, h = page["canvas"]
+        lines.extend(["", f"### {page['id']} · {w}×{h} · S={page['scale']}", "",
+                      f"[Prompt]({folder}/prompt.txt) · [Brief]({folder}/brief.md) · "
+                      f"[Prévia da grade]({folder}/PREVIEW.png)", "",
+                      *[f"- [{name}]({folder}/{name})" for name in page["upload"]], "",
+                      f"Retorno esperado · `{page['return']}`"])
+    lines.extend(["", "## Referências", "",
+                  "As folhas da lista de cada lote contêm os pixels autorizados para envio.",
+                  "Fontes restritas aparecem por link e observação no brief.",
+                  *(["[Índice de todas as referências do projeto](references/INDEX.md)"] if plan["references"] else [])])
     return "\n".join(lines)
 
 
@@ -118,9 +165,11 @@ def build(plan_path, root, out, jar=None):
         write_text(stage / "art-bible.md", art_bible(plan))
         write_text(stage / "correspondencias.md", correspondence(plan, pages))
         write_text(stage / "CHATGPT.md", REVIEW_GUIDE)
+        write_text(stage / "ENVIO-MANUAL.md", manual_index(plan, pages))
         write_text(stage / "INDEX.md", "\n".join([
             f"# {plan['project']} / {plan['revision']}", "",
-            "[Direção de arte](art-bible.md) · [Mapa](correspondencias.md) · [Revisão com ChatGPT](CHATGPT.md)",
+            "[Envio manual ao Nano Banana 3](ENVIO-MANUAL.md) · [Direção de arte](art-bible.md) · "
+            "[Mapa](correspondencias.md) · [Revisão com ChatGPT](CHATGPT.md)",
             "", plan["diagnosis"]["gameplay"], "", plan["diagnosis"]["scope"], "", "## Diagnóstico", "",
             *(f"- {item}" for item in plan["diagnosis"]["inspected"]), "", "## Lotes", "",
             *(f"- [{page['id']}]({page['path']}/HANDOFF.md) · {', '.join(sorted(page['slots']))}" for page in pages),

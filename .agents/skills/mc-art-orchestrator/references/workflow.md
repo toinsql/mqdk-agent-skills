@@ -2,6 +2,8 @@
 
 O comando é `scripts/art_pack.py` na skill. Use Python 3.11+ com Pillow e jsonschema. Da raiz do MQDK, `uv run --no-project --with-requirements requirements-test.txt python` inicia o ambiente. No consumidor, instale `pillow` e `jsonschema`.
 
+Abra `ENVIO-MANUAL.md` no pacote gerado. Ele lista prompt, máscara, base e todas as folhas de referência autorizadas por lote. Você faz os uploads ao Nano Banana 3, baixa o PNG original com fundo transparente exigido no prompt e envia esse PNG de volta no ChatGPT. `CHATGPT.md` traz uma mensagem pronta para acompanhar o upload.
+
 | Comando | Insumo e saída |
 | --- | --- |
 | `inventory ROOT --include PATH --out inventory.json` | Repita `--include` para raízes de código, recursos e documentação. Inventaria arquivos, PNGs e vínculos explícitos de modelos, blockstates e partículas. Examine fontes, atribua IDs e registre relações de runtime no plano. |
@@ -43,4 +45,4 @@ Forneça apenas defeitos observados no original retornado. A ferramenta cruza o 
 }
 ```
 
-Após o retorno, compare regiões protegidas e grade antes de julgar forma, luz, material e encaixe. O contrato guarda a revisão e o SHA-256 do arquivo pai. Importação, normalização, promoção e prova no cliente pertencem ao marco 3.
+Após o retorno, use o [fluxo do marco 3](returns.md) para ingestão, diagnóstico técnico, crítica, pacote de correção com máscara vinculada ao pai e importação segura. Preserve ambos os contratos quando retomar um pacote do marco 2.

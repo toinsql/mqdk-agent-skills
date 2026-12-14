@@ -2,6 +2,9 @@
 
 ## Não publicado
 
+- O handoff manual de Nano Banana 3 inclui índice de prompts e folhas autorizadas por lote, nomes de devolução e mensagem para acompanhar o upload feito pelo usuário no ChatGPT. Os prompts pedem PNG RGBA com fundo transparente real na primeira geração e nas correções.
+- `art_return.py` ingere PNGs por lote com proveniência e validação da grade, monta revisão e correção localizada, e aplica a importação NeoForge mediante dry-run por hash, backup e rollback. O fluxo de aprovação registra o JAR e a evidência da versão integrada. A CLI também prepara o envio opcional ao Google Cloud sob consentimento.
+
 - `mc-art-orchestrator` centraliza direção e crítica artística. A CLI monta inventários por ID, folhas alinhadas, máscaras, prompts e ZIP reproduzível para Nano Banana 3, com revisão localizada e prévia de API.
 - As skills de design e game feel passaram a exigir cenários prévios, comparação proporcional de alternativas e evidência temporal do feedback. O marco 1 inclui uma fixture determinística da prensa de junco.
 - O exportador público inclui `VERSION`, e o CI exercita instalação real, atualização e remoção fora do checkout.

@@ -175,6 +175,34 @@ class ArtPackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "modified package file"):
             dry_run(package, "uv-001", "mqdk-example", "#364452")
 
+    def test_manual_guide_lists_every_upload_and_requests_transparency_in_both_languages(self):
+        self.prepare()
+        for language, transparency in (("pt", "fundo do PNG deve ser transparente"),
+                                       ("en", "PNG background must be genuinely transparent")):
+            with self.subTest(language=language):
+                self.plan["prompt_language"] = language
+                write_json(self.spec, self.plan)
+                package = build(self.spec, self.work, self.work / language)
+                guide = (package / "ENVIO-MANUAL.md").read_text(encoding="utf-8")
+                chat = (package / "CHATGPT.md").read_text(encoding="utf-8")
+                self.assertIn("Você faz os uploads", guide)
+                self.assertIn("Você faz os uploads", chat)
+                self.assertNotIn("references/originals/R004.png", guide)
+                for page in read_json(package / "manifest.json")["pages"]:
+                    prefix = page["path"]
+                    self.assertIn(page["return"], guide)
+                    for name in page["upload"]:
+                        self.assertIn(f"]({prefix}/{name})", guide)
+                    prompt = (package / prefix / "prompt.txt").read_text(encoding="utf-8")
+                    self.assertIn(transparency, prompt)
+                    self.assertIn("alpha 0", prompt)
+                batch = package / "batches/icons-001"
+                defects = self.work / "defects.json"
+                write_json(defects, {"I001": {"defect": "Separate two values in the small upper edge."}})
+                response = self.work / f"review-{language}"
+                revision(package, "icons-001", batch / "TARGET.png", defects, response)
+                self.assertIn(transparency, (response / "prompt.txt").read_text(encoding="utf-8"))
+
     def test_local_revision_keeps_original_and_intersects_mask(self):
         self.prepare()
         package = build(self.spec, self.work, self.work / "a")

@@ -6,6 +6,8 @@ Escolha uma interface cuja conta exiba **Nano Banana 3** e permita anexos e down
 
 ## Prévia local do Google Cloud
 
+O [fluxo do marco 3](returns.md#google-cloud-opcional) acrescenta a opção de transmitir usando ADC após o consentimento por hash e ingerir o PNG pelo contrato de retorno. A prévia de montagem abaixo continua disponível para inspecionar os dois perfis.
+
 O perfil exercitado é REST `generateContent`, `gemini-nano-banana-3`, `locations/global` no Google Cloud. Uma implementação de transporte deve usar ADC/OAuth com projeto e credenciais do operador. A prévia mostra destino, formato, canvas, hashes, dimensões, tamanho, template e teto estimado. Os placeholders representam os arquivos em base64. A ferramenta executa zero transmissões, solicitações ou cobranças. [Guia Google Cloud](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-nano-banana-3)
 
 | Perfil | Configuração |

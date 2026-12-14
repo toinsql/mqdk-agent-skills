@@ -5,6 +5,7 @@
 | Requisitos, escopo, Definition of Done | [Orquestração](../.agents/skills/mc-quality-orchestrator/SKILL.md) |
 | Loop, risco, progressão, economia e acessibilidade | [Design](../.agents/skills/mc-game-design/SKILL.md) |
 | Criar, reformar ou auditar arte, inventário e briefing para Nano Banana 3 | [Orquestração de arte](../.agents/skills/mc-art-orchestrator/SKILL.md), [comandos](../.agents/skills/mc-art-orchestrator/references/workflow.md), [demonstração](../fixtures/art-pack/README.md) |
+| Devolução Nano Banana, verificação da grade, correção por ID, dry-run de importação e rollback | [Fluxo de retorno](../.agents/skills/mc-art-orchestrator/references/returns.md) |
 | Vanilla+, paleta e legibilidade | [Especialidade de direção](../.agents/skills/mc-art-direction/SKILL.md), [biblioteca por especialidade](../.agents/skills/mc-art-direction/references/biblioteca/README.md) |
 | PNG, crop, paleta, modelos, UV, atlas, sprites animados, contact sheets | [Produção](../.agents/skills/mc-asset-craft/references/receitas.md) |
 | Frames, impacto, input, sincronização perceptiva | [Game feel](../.agents/skills/mc-game-feel/SKILL.md) |

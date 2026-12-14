@@ -164,6 +164,16 @@ def brief_cells(plan, page, pt):
     return lines
 
 
+def transparent_background(pt):
+    if pt:
+        return ("O fundo do PNG deve ser transparente de verdade (canal alpha). Use alpha 0 no fundo, "
+                "entre os sprites e nas margens vazias. Preserve a transparência gradual prevista por asset. "
+                "Não pinte fundo branco, preto, quadriculado ou qualquer cor de preenchimento.")
+    return ("The PNG background must be genuinely transparent (alpha channel). Use alpha 0 for the background, "
+            "between sprites and in empty margins. Preserve intentional partial alpha where specified per asset. "
+            "Do not paint a white, black, checkerboard, or other filled background.")
+
+
 def batch_prompt(plan, page, refs, provenance):
     pt = plan.get("prompt_language", "en") == "pt"
     bible = plan["art_bible"]
@@ -190,6 +200,11 @@ def batch_prompt(plan, page, refs, provenance):
                  "Use REF and technical guides as separate inputs. Learn principles without copying motifs, outlines or textures.",
                  "Orthographic renders describe volume. Paint the UV atlas on its specified islands. Produce separate UI parts "
                  "with game-rendered text. Follow VFX frame order and continuity."]
+    lines.insert(2, transparent_background(pt))
+    attachments = [name for name in page["upload"] if name.startswith("refs/")]
+    if attachments:
+        label = "Folhas de referência deste lote" if pt else "Reference sheets for this batch"
+        lines.append(f"{label} · {', '.join(attachments)}")
     lines.append("")
     lines.append(page["objective"])
     for key in ("fantasy", "style", "silhouette", "proportions", "perspective", "lighting", "contrast", "density", "geometry",
@@ -218,7 +233,8 @@ def review_prompt(plan, page, edits):
     pt = plan.get("prompt_language", "en") == "pt"
     w, h = page["canvas"]
     scale = page["scale"]
-    lines = [f"Nano Banana 3 · {plan['project']} / {plan['revision']} / {page['id']} · {w}×{h} RGBA PNG · S={scale}."]
+    lines = [f"Nano Banana 3 · {plan['project']} / {plan['revision']} / {page['id']} · {w}×{h} RGBA PNG · S={scale}.",
+             transparent_background(pt)]
     if pt:
         lines.append("Use RETURN-BASE.png e faça apenas as correções abaixo nas regiões brancas de REVIEW-MASK.png. "
                      "Preserve todos os pixels aprovados, inclusive o preto dentro dos slots. Mantenha alpha real, "
