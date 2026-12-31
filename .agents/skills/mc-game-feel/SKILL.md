@@ -1,9 +1,13 @@
 ---
 name: mc-game-feel
-description: Refine responsividade, peso, timing, easing e sincronização de áudio, animação e VFX em ações Minecraft. Use para diagnosticar movimento, combate e feedback com evidência temporal.
+description: Refine responsividade, peso, timing, easing, composição e mixagem de áudio, sincronização de animação e VFX em ações Minecraft. Use para diagnosticar movimento, combate e feedback com evidência temporal.
 ---
 
 # Game feel
+
+Para escolher, compor e verificar sons posicionais, abra [áudio e escuta em jogo](references/audio.md).
+
+Para efeitos, use a [partitura de VFX](references/vfx.md) para escolher camadas, curvas, custo, legibilidade e critérios de interrupção.
 
 Escolha uma ação vanilla de peso semelhante e defina as janelas antes de implementar. Marque input, resposta local, aceitação, antecipação, ação, contato, consequência autoritativa, impacto e retorno ao controle. Use ticks para lógica e timestamps para captura. Separe as duas bases de tempo e associe-as por um evento observado. Consulte [timing e perfis de movimento](references/timing.md) para montar a prova.
 

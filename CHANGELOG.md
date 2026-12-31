@@ -1,6 +1,15 @@
 # Changelog
 
-## Não publicado
+## 0.3.0 · Art Director Edition (candidata local)
+
+- A distribuição inclui os fixtures de rigs e VFX e restringe a seleção aos caminhos rastreados e às oito skills canônicas. O instalador aceita a migração de sete e atualiza a versão mesmo quando os bytes das skills coincidem.
+- A validação do manifesto rejeita destinos raster concorrentes e estados ligados a outro controle antes da pintura. Recortes disjuntos no mesmo atlas EDIT continuam permitidos. [Avaliação e limites](docs/avaliacao-ade.md)
+
+- A [prensa do marco 6](evals/marco-6/README.md) ganha variação de pitch na trava, previsão de rendimento, espera pelo servidor e prova posicional. As skills incluem jornada de UX e medição do pico decodificado.
+
+- O [laboratório de VFX](fixtures/vfx/README.md) adiciona cinco efeitos editáveis, verificação do playback, comparação de frametime e uma folha de briefing para Nano Banana 3.
+
+- O adaptador Blockbench cria rigs de cubos e reedita chaves de rotação. A [ave e o sinalizador](fixtures/rigs/README.md) ligam fontes editáveis, contratos UV, pacotes Nano Banana 3 e testes temporais no laboratório.
 
 - O handoff manual de Nano Banana 3 inclui índice de prompts e folhas autorizadas por lote, nomes de devolução e mensagem para acompanhar o upload feito pelo usuário no ChatGPT. Os prompts pedem PNG RGBA com fundo transparente real na primeira geração e nas correções.
 - `art_return.py` ingere PNGs por lote com proveniência e validação da grade, monta revisão e correção localizada, e aplica a importação NeoForge mediante dry-run por hash, backup e rollback. O fluxo de aprovação registra o JAR e a evidência da versão integrada. A CLI também prepara o envio opcional ao Google Cloud sob consentimento.

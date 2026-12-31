@@ -2,6 +2,9 @@
 
 | Buscar | Abrir |
 | --- | --- |
+| Art Director Edition, migração, pacote para ChatGPT | [Ativação](install.md#ativar-e-migrar), [fluxo manual](arte.md), [comparação](avaliacao-ade.md) |
+| Marco 5, composição, Photon e Effekseer | [Partitura](../.agents/skills/mc-game-feel/references/vfx.md), [matriz técnica](../.agents/skills/mc-quality-assurance/references/neoforge-1.21.1/vfx.md) e [laboratório](../fixtures/vfx/README.md) |
+| Marco 4, rig editável, máscara por face e animação nativa | [Exemplos e comandos](../fixtures/rigs/README.md), [contrato](../.agents/skills/mc-asset-craft/references/rigs.md) |
 | Requisitos, escopo, Definition of Done | [Orquestração](../.agents/skills/mc-quality-orchestrator/SKILL.md) |
 | Loop, risco, progressão, economia e acessibilidade | [Design](../.agents/skills/mc-game-design/SKILL.md) |
 | Criar, reformar ou auditar arte, inventário e briefing para Nano Banana 3 | [Orquestração de arte](../.agents/skills/mc-art-orchestrator/SKILL.md), [comandos](../.agents/skills/mc-art-orchestrator/references/workflow.md), [demonstração](../fixtures/art-pack/README.md) |
@@ -19,3 +22,4 @@
 | Automação externa, laboratório de runtime e seleção de ferramentas | [Ferramentas externas](tools.md) |
 | Atualização, remoção e Git | [Instalação](install.md) |
 | Fatias criativas, autoria de FX, rig editável e revisão de feedback | [Fluxo de autoria](creative-upgrade.md) |
+| Som posicional, teclado, contraste e escalas da prensa | [Áudio e UX](../evals/marco-6/README.md) |

@@ -145,12 +145,27 @@ async function previewTextures(cdp, resources) {
   return { loaded: Object.keys(loaded).length, missing };
 }
 
-function convert(model, sourceType, target, animation) {
+function convert(model, sourceType, target, animation, pose) {
   const codecs = window.Codecs;
   const input = { name: 'mqdk-model', path: '', content: model };
   const bedrock = Object.hasOwn(model, 'minecraft:geometry');
   if (sourceType === '.bbmodel') {
     codecs.project.load(model, input);
+  } else if (model.mqdkRig === 1) {
+    window.newProject('bedrock');
+    const project = window.Project;
+    project.geometry_name = model.name;
+    project.texture_width = project.texture_height = 64;
+    project.box_uv = true;
+    const groups = new Map();
+    for (const [name, parent, origin, from, size, uv_offset] of model.parts) {
+      if (groups.has(name) || (parent !== null && !groups.has(parent))) throw Error('Invalid hierarchy');
+      const group = new window.Group({ name, origin }).addTo(groups.get(parent) ?? 'root').init();
+      groups.set(name, group);
+      const to = from.map((p, i) => p + size[i]);
+      new window.Cube({ name, from, to, uv_offset, box_uv: true }).addTo(group).init();
+    }
+    animation = model.clip;
   } else if (bedrock) {
     codecs.bedrock.load(model, input);
   } else {
@@ -163,6 +178,14 @@ function convert(model, sourceType, target, animation) {
     throw new Error('A Blockbench Bedrock Entity rig is required');
   }
   if (animation) animationCodec.loadFile({ json: animation, path: '' });
+  if (pose) {
+    const group = window.Group.all.find(g => g.name === pose.bone);
+    const clip = window.Animation.all.find(a => a.name === pose.clip);
+    const key = clip?.animators[group?.uuid]?.rotation.find(k => k.time === pose.time);
+    if (!isRig || !key || !['x','y','z'].includes(pose.axis) || !Number.isFinite(pose.degrees))
+      throw Error('Unknown rotation key or invalid pose');
+    key.data_points[0][pose.axis] = String(pose.degrees);
+  }
   if (target === 'java') {
     if (detected !== 'java_block') throw new Error('A Java Block/Item project is required');
     window.Project.java_block_version = '1.21.1';
@@ -186,7 +209,7 @@ function convert(model, sourceType, target, animation) {
 
 async function main() {
   const { values } = parseArgs({ options: {
-    app: { type: 'string' }, chromium: { type: 'string' }, input: { type: 'string' },
+    app: { type: 'string' }, chromium: { type: 'string' }, input: { type: 'string' }, pose: { type: 'string' },
     output: { type: 'string' }, format: { type: 'string', default: 'java' },
     screenshot: { type: 'string' }, textures: { type: 'string' }, animation: { type: 'string' }
   }});
@@ -212,7 +235,8 @@ async function main() {
     await until('Blockbench codecs did not initialize',
       () => evaluate(cdp, 'Boolean(window.Codecs?.java_block && window.Codecs?.project && window.Codecs?.bedrock && window.AnimationCodec?.codecs?.bedrock && window.Blockbench?.version)'), 45000);
     const result = await evaluate(cdp, '(' + convert.toString() + ')('
-      + [model, source, values.format, animation].map(item => JSON.stringify(item)).join(',') + ')');
+      + [model, source, values.format, animation, values.pose ? JSON.parse(await readFile(values.pose, 'utf8')) : null]
+        .map(item => JSON.stringify(item)).join(',') + ')');
     const output = resolve(values.output);
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, result.data.trimEnd() + '\n', { flag: 'wx' });

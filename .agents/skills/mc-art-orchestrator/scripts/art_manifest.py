@@ -40,6 +40,10 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def overlaps(a, b):
+    return max(a[0], b[0]) < min(a[2], b[2]) and max(a[1], b[1]) < min(a[3], b[3])
+
+
 def relative(name):
     path = PureWindowsPath(name)
     pieces = name.split("/")
@@ -118,13 +122,22 @@ def validate_manifest(data):
         require(set(family["reference_ids"]) <= refs.keys(), f"{family_id}: unknown reference")
     ui_densities = {}
     ui_states = set()
+    outputs = {}
     for asset_id, asset in sorted(assets.items()):
         family_id = asset["family_id"]
         kind = asset["kind"]
         action = asset["action"]
         require(asset_id.startswith(PREFIX[kind]), f"{asset_id}: ID prefix must match {kind}")
         require(family_id in families, f"{asset_id}: unknown family {family_id}")
-        relative(asset["destination"]["path"])
+        destination = relative(asset["destination"]["path"])
+        if kind != "model" and action in ("CREATE", "EDIT"):
+            source = asset.get("source", {})
+            crop = source.get("rect") if action == "EDIT" and source.get("path") == destination else None
+            group = outputs.setdefault(destination.casefold(), [])
+            for previous, path, rect in group:
+                require(path == destination and rect and crop and not overlaps(rect, crop),
+                        f"{asset_id}: duplicate raster destination with {previous}")
+            group.append((asset_id, destination, crop))
         sources = set(asset["reference_ids"]) | set(families[family_id]["reference_ids"])
         require(sources <= refs.keys(), f"{asset_id}: unknown reference")
         uses = set(asset["brief"]["reference_use"])
@@ -179,6 +192,11 @@ def validate_manifest(data):
         require(src in assets and dst in assets and src != dst, f"Invalid relation {src} -> {dst}")
         require(role not in roles or assets[dst]["kind"] in roles[role],
                 f"Incompatible {role} relation {src} -> {dst}")
+        if role == "state" and assets[src]["kind"] == "ui":
+            require(assets[dst]["kind"] == "ui" and
+                    assets[src]["family_id"] == assets[dst]["family_id"] and
+                    all(assets[src]["ui"][k] == assets[dst]["ui"][k] for k in ("screen", "element")),
+                    f"{src}: state relation points to a different control")
     return data
 
 

@@ -1,5 +1,7 @@
 # Interface, máquinas e redstone
 
+Cruze os casos do [catálogo](catalogo.jsonl) com a [jornada de UX](../../../mc-game-design/references/ux.md). Em [JEI](https://github.com/mezz/JustEnoughItems), estude a volta de usos e receitas ao item de origem. Em [Jade](https://github.com/Snownee/Jade), separe a identificação imediata do detalhe contextual. Em [Farmer’s Delight](https://github.com/vectorwing/FarmersDelight), acompanhe o ingrediente até a refeição. Na prensa, mantenha entrada e produto reconhecíveis ao reabrir, explique o bloqueio na própria tela e deixe a previsão junto ao controle.
+
 Compare com inventário, mesa de ferraria, forno e cobre vanilla 1.21.1. Fotografe a mesma composição em pelo menos duas escalas de GUI, sem depender da largura do texto em inglês. Para controles físicos, faça uma captura em repouso e outra no estado ativo.
 
 - Reserve a primeira linha da interface para a decisão atual. Agrupe título, conteúdo, estado, ação e consequência. Quando houver custos interdependentes, a árvore de receitas do EMI dá um exemplo de agrupamento.

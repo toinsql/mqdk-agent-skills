@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "project": "prism",
+  "revision": "r01",
+  "prompt_language": "en",
+  "diagnosis": {
+    "inspected": [
+      "Prism.java, Stage.java, biblioteca de movimento e partículas vanilla."
+    ],
+    "gameplay": "Confirmação de carga no cristal.",
+    "scope": "Uma folha opcional para o núcleo. Preservar as partículas vanilla até aprovação."
+  },
+  "art_bible": {
+    "version": "r01",
+    "fantasy": "A mineral seed splitting into two facets.",
+    "style": "Vanilla+ pixel art",
+    "user_requirements": [
+      "Nano Banana 3 only for new raster."
+    ],
+    "director_decisions": [
+      "A diagonal notch opens at contact."
+    ],
+    "official_cues": "Compact pixel clusters",
+    "original_cues": "Forked tip",
+    "silhouette": "Asymmetric kite",
+    "proportions": "Maximum 10 by 12 per frame",
+    "perspective": "Facing camera",
+    "lighting": "Internal white tip",
+    "contrast": "Peak at frame two",
+    "density": "16 by 16 per frame",
+    "geometry": "Leave the billboard unchanged.",
+    "alpha": "Clear margins. Only detached chips at partial alpha.",
+    "vfx": "Four frames, top to bottom, one pulse.",
+    "ui": "No UI",
+    "family_rules": "Keep the same diagonal cut.",
+    "review": "Inspect at 1x on stone and snow.",
+    "palettes": {
+      "quartz": {
+        "ramp": [
+          "#7747B2",
+          "#52CABD",
+          "#E1FFF7"
+        ]
+      }
+    }
+  },
+  "families": [
+    {
+      "id": "F01",
+      "name": "Prisma",
+      "brief": "Split crystal",
+      "scene": "Amethyst marker, 1.4 and 3.8 blocks",
+      "reference_ids": [
+        "R001",
+        "R002"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "V001",
+      "family_id": "F01",
+      "kind": "vfx",
+      "name": "Faceta",
+      "summary_pt": "Abra a ponta para cima e à direita, com pico no segundo quadro.",
+      "version": "r01",
+      "status": "missing",
+      "action": "CREATE",
+      "destination": {
+        "path": "fixtures/vfx/assets/mqdkexternal/textures/particle/facet.png",
+        "proposed": true,
+        "locator": "Prism facet, proposed flipbook at age zero of layer, tick 4"
+      },
+      "reference_ids": [
+        "R001",
+        "R002"
+      ],
+      "brief": {
+        "purpose": "Confirm crystal contact.",
+        "form": "Kite with a split upper right tip.",
+        "orientation": "Up-right, pivot (8,8) per tile.",
+        "detail": "Seed, white fork, separate chips, fading specks.",
+        "originality": "Offset slit instead of a star.",
+        "defects": "Generic temporary spark lacks a cut.",
+        "restrictions": "No halo or camera drift. Keep two empty pixels around each tile.",
+        "acceptance": "Core touches pivot in frames 1–3. Last frame retains only small chips.",
+        "reference_use": {
+          "R001": "Preserve air between chips.",
+          "R002": "Reserve peak value for the core."
+        }
+      },
+      "evidence": [
+        "Prism.java uses vanilla spark_2 pending return."
+      ],
+      "raster": {
+        "layout": "split",
+        "native": [
+          16,
+          64
+        ],
+        "density": {
+          "unit": "texels/vfx-unit",
+          "value": 16
+        },
+        "projection": "front billboard",
+        "alpha": "graded",
+        "materials": [
+          "quartz"
+        ]
+      },
+      "vfx": {
+        "frames": [
+          {
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "center": [
+              8,
+              8
+            ],
+            "ticks": 2
+          },
+          {
+            "rect": [
+              0,
+              16,
+              16,
+              32
+            ],
+            "center": [
+              8,
+              24
+            ],
+            "ticks": 2
+          },
+          {
+            "rect": [
+              0,
+              32,
+              16,
+              48
+            ],
+            "center": [
+              8,
+              40
+            ],
+            "ticks": 2
+          },
+          {
+            "rect": [
+              0,
+              48,
+              16,
+              64
+            ],
+            "center": [
+              8,
+              56
+            ],
+            "ticks": 2
+          }
+        ],
+        "continuity": "Top to bottom, two ticks each, no loop. Keep pivot stable, open up-right."
+      }
+    }
+  ],
+  "references": [
+    {
+      "id": "R001",
+      "title": "generic_3",
+      "path": "assets/minecraft/textures/particle/generic_3.png",
+      "native": [
+        8,
+        8
+      ],
+      "sha256": "0988037438acb1dab7e583e6e17dbdc0d47c51721d237ea628311fc7ae3e355a",
+      "section": "vfx",
+      "aspect": "silhouette",
+      "principle": "Preserve air between chips.",
+      "observation": "Fragmentos desconectados.",
+      "display_scale": 16,
+      "kind": "native",
+      "origin": "vanilla",
+      "source": "https://www.minecraft.net/en-us/eula",
+      "version": "1.21.1",
+      "license": "Minecraft EULA",
+      "author": "Mojang Studios",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Local inspection only."
+      }
+    },
+    {
+      "id": "R002",
+      "title": "spark_2",
+      "path": "assets/minecraft/textures/particle/spark_2.png",
+      "native": [
+        8,
+        8
+      ],
+      "sha256": "2ebcaa2486b0de8f4fef2caf7400deb5f61e5d6aba430716538d92275f507192",
+      "section": "vfx",
+      "aspect": "silhouette",
+      "principle": "Reserve peak value for the core.",
+      "observation": "Centro brilhante compacto.",
+      "display_scale": 16,
+      "kind": "native",
+      "origin": "vanilla",
+      "source": "https://www.minecraft.net/en-us/eula",
+      "version": "1.21.1",
+      "license": "Minecraft EULA",
+      "author": "Mojang Studios",
+      "rights": {
+        "redistribute": false,
+        "upload": false,
+        "basis": "Local inspection only."
+      }
+    }
+  ],
+  "relations": [],
+  "layouts": {
+    "split": {
+      "canvas": [
+        1024,
+        1024
+      ],
+      "cell": [
+        1024,
+        1024
+      ],
+      "scale": 8,
+      "padding": 32,
+      "origin": [
+        0,
+        0
+      ],
+      "section": "vfx",
+      "objective": "Paint one vertical crystal flipbook. Preserve tile order and transparency.",
+      "objective_pt": "Pinte a sequência vertical do cristal."
+    }
+  }
+}

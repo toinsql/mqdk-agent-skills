@@ -5,6 +5,8 @@ description: Prepare, integre e valide recursos Minecraft, incluindo atlas, más
 
 # Produção de assets
 
+Para modelos articulados, siga o [contrato de rig, movimento e pintura UV](references/rigs.md) antes de preparar o lote.
+
 **Siga a direção artística indicada pelo usuário ou use Vanilla+ por padrão.** Para todo item, bloco, cultivo, entidade, interface ou efeito com textura nova ou alterada, abra duas referências próximas da instalação Minecraft 1.21.1 e um guia ou ficha da [biblioteca artística](../mc-art-direction/references/biblioteca/README.md) antes da pintura. Registre como cada referência orientou o desenho. Abra `minecraft-resource-pack` para formatos vanilla e a skill de animação da versão para exportações de entidades.
 
 - Encaminhe pintura raster inédita ou revisão artística a [mc-art-orchestrator](../mc-art-orchestrator/SKILL.md). GPT/ChatGPT especifica e critica a [grade nativa](references/pixel-vanilla.md) e Nano Banana 3 pinta. Use Pillow e ferramentas de edição para operações determinísticas e inspeção. Confira a 1× em cor, em cinza e, para blocos, em mosaico. Para UV, veja cada face no modelo.

@@ -98,6 +98,8 @@ def sound(destination, partials, duration):
                     if age >= 0:
                         envelope = min(age / 0.003, 1, (duration - t) / 0.015) * math.exp(-decay * age)
                         value += gain * envelope * math.sin(math.tau * frequency * age)
+                if abs(value) > 0.8:
+                    raise ValueError(f"{destination.name}: insufficient headroom at sample {i}")
                 out.writeframesraw(pack("<h", round(32767 * value)))
         subprocess.run([sys.executable, str(MEDIA), "sound", str(source), str(encoded)], check=True)
         encoded.replace(destination)
@@ -131,7 +133,7 @@ def export(resources):
         for name in ("press_clack", "press_settle")
     })
     sound(assets / "sounds/press_clack.ogg",
-          [(0, 136, 0.40, 44), (0, 372, 0.16, 44), (0.042, 248, 0.19, 78)], 0.15)
+          [(0, 136, 0.40, 30), (0, 372, 0.16, 44), (0.042, 248, 0.19, 78)], 0.18)
     sound(assets / "sounds/press_settle.ogg",
           [(0, 110, 0.38, 45), (0, 283, 0.18, 53), (0.052, 620, 0.14, 22),
            (0.052, 810, 0.06, 26)], 0.25)
@@ -202,6 +204,8 @@ def export(resources):
         "screen.press": ("Press", "Prensar"), "subtitles.press_clack": ("Press clacks", "Prensa estala"),
         "screen.press.input": ("Insert a reed head", "Insira uma espiga"),
         "screen.press.ready": ("Ready to press", "Pronta para prensar"),
+        "screen.press.preview": ("1 reed head → 1 pulp", "1 espiga → 1 polpa"),
+        "screen.press.pending": ("Request sent", "Pedido enviado"),
         "screen.press.working": ("Pressing reed", "Prensando junco"),
         "screen.press.blocked": ("Clear the output", "Esvazie a saída"),
         "screen.press.collect": ("Pulp ready to collect", "Polpa pronta para retirar"),

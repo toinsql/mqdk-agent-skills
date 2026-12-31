@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -52,25 +53,38 @@ public final class PilotClient {
 
     static final class PressScreen extends AbstractContainerScreen<ReedMenu> {
         private Button start;
+        private final Tooltip preview = Tooltip.create(Component.translatable("screen.mqdkbench.press.preview"));
+        private int pendingTicks;
 
         PressScreen(ReedMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); }
 
         @Override protected void init() {
             super.init();
             start = addRenderableWidget(Button.builder(Component.translatable("screen.mqdkbench.press"),
-                button -> PacketDistributor.sendToServer(new PressAction(menu.containerId)))
+                button -> {
+                    button.active = false;
+                    button.setTooltip(null);
+                    pendingTicks = 20;
+                    PacketDistributor.sendToServer(new PressAction(menu.containerId));
+                })
                 .bounds(leftPos + 61, topPos + 58, 54, 18).build());
+            start.setTooltipDelay(java.time.Duration.ofMillis(400));
             updateButton();
         }
 
         @Override protected void containerTick() {
             super.containerTick();
+            if (menu.remaining() > 0) pendingTicks = 0;
+            else if (pendingTicks > 0) pendingTicks--;
             updateButton();
         }
 
         private void updateButton() {
-            start.active = menu.remaining() == 0 && menu.getSlot(0).getItem().is(BenchmarkMod.REED_HEAD.get())
+            start.active = pendingTicks == 0 && menu.remaining() == 0 && menu.getSlot(0).getItem().is(BenchmarkMod.REED_HEAD.get())
                 && ReedPress.hasOutputRoom(menu.getSlot(1).getItem());
+            if (start.active != (start.getTooltip() != null)) {
+                start.setTooltip(start.active ? preview : null);
+            }
         }
 
         @Override protected void renderLabels(GuiGraphics graphics, int x, int y) {
@@ -79,6 +93,8 @@ public final class PilotClient {
             String state;
             if (menu.remaining() > 0) {
                 state = "working";
+            } else if (pendingTicks > 0) {
+                state = "pending";
             } else if (!ReedPress.hasOutputRoom(output)) {
                 state = "blocked";
             } else if (!output.isEmpty()) {

@@ -64,4 +64,4 @@ Codex compõe folhas deterministicamente, recorta, normaliza e valida conforme o
 
 Cada marco fecha pelo ponto de entrada normal e pelos critérios verificáveis da sua ficha. Registre comandos, versões, hashes, limites, evidências e bloqueios. Em mudanças de ferramentas, rode a suíte e o roteamento descritos no README. Atualize o changelog quando houver mudança de comportamento. Faça o smoke de dependências cedo e reserve a comparação cara para depois dos gates baratos. [Comandos do repositório](../README.md) · [Estado e retomada](UPGRADE_PROGRESS.md#retomada-em-outra-sessão)
 
-Esta preparação congela a referência e documenta a execução futura. A primeira sessão de implementação recebe apenas o marco, o objetivo, o escopo autorizado e o orçamento. A ficha correspondente fornece o ponto de entrada e o próximo gate.
+O [registro dos marcos](UPGRADE_PROGRESS.md) separa a referência congelada, os resultados de cada etapa e os limites da rodada inicial.

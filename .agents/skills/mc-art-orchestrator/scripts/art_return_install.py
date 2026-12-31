@@ -10,10 +10,10 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from zipfile import ZipFile
 
-from art_manifest import contained, digest, inside, read_json, relative, require, write_json
+from art_manifest import contained, digest, inside, overlaps, read_json, relative, require, write_json
 from art_pack import file_records, package_file, staged
 from art_return import ART_CHECKS, notes, sha, tracked
-from art_return_bindings import bindings, inspect_bindings, overlaps, resource
+from art_return_bindings import bindings, inspect_bindings, resource
 from art_return_pixels import file_image, png_bytes
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "mc-asset-craft/scripts"))

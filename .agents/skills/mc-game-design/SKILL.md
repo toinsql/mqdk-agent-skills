@@ -1,9 +1,11 @@
 ---
 name: mc-game-design
-description: Projete ou refine loops, progressão, economia, balanceamento e descoberta em mods Minecraft. Use para decidir o papel de uma mecânica no survival, seu custo e como medir uso e clareza.
+description: Projete ou refine loops, progressão, economia, balanceamento, descoberta e UX de interfaces em mods Minecraft. Use para decidir o papel de uma mecânica no survival, seu custo, navegação e acessibilidade.
 ---
 
 # Design de jogo
+
+Para descoberta, navegação e acessibilidade de telas ou HUD, siga a [jornada de UX](references/ux.md).
 
 Comece pela fantasia que o jogador deve realizar, pelo propósito prático e pelo contexto vanilla no qual encontrará a novidade. Escreva o loop em uma frase com ação, consequência e motivo para repetir. Em melhorias utilitárias ou decorativas, concentre o cenário na utilidade pretendida, no encaixe vanilla e na fricção de uso.
 

@@ -92,11 +92,16 @@ public final class ReedPress extends BaseEntityBlock {
             return new ReedMenu(id, inventory, this, slots, data);
         }
 
+        // Cosmetic only. Alternate the latch without changing the cycle or world RNG.
+        private boolean lowLatch;
+
         public boolean start() {
             if (!(level instanceof ServerLevel server) || remaining != 0 || !canProcess()) return false;
             remaining = CYCLE;
             level.setBlock(worldPosition, getBlockState().setValue(ACTIVE, true), UPDATE_ALL);
-            server.playSound(null, worldPosition, BenchmarkMod.PRESS_CLACK.get(), SoundSource.BLOCKS, 0.8F, 1);
+            lowLatch = !lowLatch;
+            server.playSound(null, worldPosition, BenchmarkMod.PRESS_CLACK.get(), SoundSource.BLOCKS,
+                0.8F, lowLatch ? 0.97F : 1.03F);
             setChanged();
             return true;
         }

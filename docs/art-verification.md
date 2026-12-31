@@ -62,3 +62,4 @@ Foram comparados três esboços de projeção sem cor. O mais alto acrescentava 
 | `gradlew.bat --offline build runClient` e `node fixtures/visual-lab-1.21.1/review.mjs` | Build concluído. Os 54 passos do MCTest passaram, com recarga em 2,043 s. O par de capturas em `.mqdk-work/ingot-shape/no-jogo-antes-depois.png` conserva os slots de ferro e cobre pixel a pixel. Inventário, GUI 1× e 2×, item no mundo e na mão em `.mqdk-work/shape-proof-captures/report.json`. |
 | `uv run --no-project --with-requirements requirements-test.txt python -m unittest discover -s tests -v` | 34 testes passaram, incluindo o caso com mesma caixa e mesma área, porém texels ocupados em posições distintas. Log em `.mqdk-work/shape-tests.log`. |
 | `uv run --no-project python evals/run.py` | Sete entradas de skill cobertas. As duas skills de arte passaram em `quick_validate.py`. |
+
